@@ -159,7 +159,7 @@ footer{color:var(--dim);font-size:13px;margin-top:28px;max-width:85ch}
     <ol class="steps">
       <li><b>Pick a gap</b> in the Missing data list above. Each one says the country, what's missing, and which years.</li>
       <li><b>Open "How to get it"</b> under that gap. It names the exact database, what to pick in each box, and which years. "Arriving" means people born in another country living there. "Leaving" means people born there living in other countries. Sources call these totals "migrant stock" or "foreign-born population", not yearly arrivals.</li>
-      <li><b>Tap "Send data"</b> next to the gap. A form opens on GitHub. Paste your numbers one per line as <code>year, people</code> (example: <code>1970, 191000</code>), paste the source link, and submit. You can also drag a spreadsheet or CSV into the form. A blank template is in <a href="data/TEMPLATE.csv">data/TEMPLATE.csv</a>.</li>
+      <li><b>Tap "Send data"</b> next to the gap. A form opens on GitHub. Type your numbers one per line as <code>year, people</code> (example: <code>2025, 50409320</code>), paste the web address of the table into <b>Source link</b>, and submit. Attaching the file is optional. A blank template is in <a href="data/TEMPLATE.csv">data/TEMPLATE.csv</a>.</li>
       <li><b>We check it and add it.</b> Once it's in, the map uses your numbers for that country and credits you.</li>
     </ol>
     <div class="srcs">
@@ -271,7 +271,7 @@ function start(GEO, UN, FILES) {
       `<b>Migration by Gender</b>: Total`,
       `<b>Year</b>: 1960, 1970 and 1980 (it only has every 10 years; the map fills the years between)`,
       `Click <b>Download options</b>, then <b>CSV</b> or <b>Excel</b>.`,
-      x.key === 'corridors' ? `Send the file as it is: one row per pair of countries.` : `The file has one row per country. Add them up, or just send the file and we'll total it.`],
+      x.key === 'corridors' ? `Type the biggest pairs into the form as year, people, other country (example: 1970, 760000, Mexico). Attach the whole file if you can.` : `The file has one row per country. Add them up and type the totals into the form. If that's too much on a phone, type the rows you can and say so in Notes.`],
       links: [[WB, 'World Bank DataBank: Global Bilateral Migration (1960–2000)']], html: true};
   }
 

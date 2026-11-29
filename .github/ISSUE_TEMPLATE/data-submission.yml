@@ -41,7 +41,7 @@ body:
     id: data
     attributes:
       label: The numbers
-      description: One per line as `year, people`. For country-to-country add the other country, `year, people, other country`. You can also drag a CSV or spreadsheet file into this box.
+      description: Type them here, one per line as `year, people`. For country-to-country add the other country, `year, people, other country`. A file is not needed if you type the numbers.
       placeholder: |
         1960, 223000
         1970, 191000
@@ -52,10 +52,15 @@ body:
     id: source
     attributes:
       label: Source link
-      description: Where these numbers came from — a web page, table or document.
+      description: The web address of the page or table the numbers came from. Census downloads list it on the Information tab as "WEB ADDRESS".
       placeholder: https://
     validations:
       required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Attach the file (optional)
+      description: On a computer, drag the file into this box. On a phone, tap in the box and look for "Paste, drop, or click to add files" under it. If you don't see it, skip this — the numbers and link are enough.
   - type: input
     id: credit
     attributes:

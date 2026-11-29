@@ -115,7 +115,7 @@
     "<b>Country Dest</b>: select all countries",
     "<b>Migration by Gender</b>: Total",
     "<b>Year</b>: 1960, 1970 and 1980 (it only has every 10 years; the map fills the years between)",
-    "Click <b>Download options</b>, then <b>CSV</b> or <b>Excel</b>. Add up the rows, or just send the file and we'll total it."
+    "Click <b>Download options</b>, then <b>CSV</b> or <b>Excel</b>. Add up the rows for each year and type the three totals into the form."
    ],
    "links": [
     [
