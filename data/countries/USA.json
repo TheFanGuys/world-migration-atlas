@@ -7,7 +7,8 @@
   "Pew Research",
   "DHS Yearbook",
   "CBP",
-  "State Dept."
+  "State Dept.",
+  "U.S. Census Bureau, 2025 American Community Survey 1-Year Estimates, Table B05002 (Foreign-born: 50,409,320 ±204,810)"
  ],
  "arriving": {
   "label": "Foreign-born residents",
@@ -87,6 +88,10 @@
    [
     2024.3,
     50200000
+   ],
+   [
+    2025.5,
+    50409320
    ]
   ]
  },
@@ -95,21 +100,6 @@
   "Refugees resettled 1975–2024: 3.65M"
  ],
  "howto": {
-  "arriving 2025": {
-   "html": true,
-   "steps": [
-    "Open the Census Bureau table <b>B05002: Place of Birth by Nativity and Citizenship Status</b> (link below).",
-    "Make sure it says <b>2025</b> and <b>ACS 1-Year Estimates</b>, for the <b>United States</b>.",
-    "Read the <b>Foreign-born</b> row, <b>Estimate</b> column. That one number is what's missing.",
-    "If the link doesn't open the table, go to data.census.gov and search <b>B05002</b>."
-   ],
-   "links": [
-    [
-     "https://data.census.gov/table/ACSDT1Y2025.B05002?g=010XX00US",
-     "data.census.gov: B05002, 2025 ACS 1-Year, United States"
-    ]
-   ]
-  },
   "leaving 2025": {
    "status": "Not published yet",
    "steps": [
