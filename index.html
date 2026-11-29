@@ -102,7 +102,7 @@ details.c summary small{color:var(--warn);font-size:13px;white-space:nowrap}
 .cbody{padding:0 14px 14px}
 .miss{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .miss .what b{display:block}.miss .what em{font-style:normal;color:var(--dim);font-size:13px}
-.how{grid-column:1/-1;font-size:13px;color:var(--dim);line-height:1.5}.how summary{cursor:pointer;color:var(--out);font-weight:600;min-height:32px;display:flex;align-items:center}.how ol{margin:4px 0 6px;padding-left:1.3em}.how li{margin:3px 0}.how b{color:var(--ink);font-weight:600}
+.how{grid-column:1/-1;font-size:13px;color:var(--dim);line-height:1.5}.how summary{cursor:pointer;color:var(--out);font-weight:600;min-height:32px;display:flex;align-items:center}.how ol{margin:4px 0 6px;padding-left:1.3em}.how li{margin:3px 0}.how b{color:var(--ink);font-weight:600}.how ol{list-style:none;padding-left:0}.how li label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:4px 0}.how li input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--out)}.how li input:checked+span{opacity:.5;text-decoration:line-through}.how a.src{display:inline-block;padding:8px 0;font-weight:600}.tip{margin:4px 0 0;font-size:12px;color:var(--dim)}
 .links a{margin-right:12px;white-space:nowrap}
 ol.steps{padding-left:1.3em;max-width:72ch}ol.steps li{margin:8px 0}
 .srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
@@ -458,16 +458,32 @@ function start(GEO, UN, FILES) {
   function renderMissing() {
     const q = $('mfind').value.trim().toLowerCase();
     const list = ALL.filter(c => !q || NAME[c.id].toLowerCase().includes(q));
-    const shown = q || showAll ? list : list.slice(0, 30);
-    $('mlist').innerHTML = shown.map(({id, g}) => `<details class="c" id="m-${id}"><summary><span>${esc(NAME[id])}</span><small>${(k => k ? k + ' to fill' : 'nothing to fill now')(g.filter(x => !x.later).length)}</small></summary><div class="cbody">` +
+    let shown = q || showAll ? list : list.slice(0, 30);
+    const keep = store.open && store.open.split('|')[0];
+    if (keep && !shown.some(c => c.id === keep)) { const c = list.find(c => c.id === keep); if (c) shown = [c, ...shown]; }
+    $('mlist').innerHTML = shown.map(({id, g}) => `<details class="c" id="m-${id}"${store.open && store.open.startsWith(id + '|') ? ' open' : ''}><summary><span>${esc(NAME[id])}</span><small>${(k => k ? k + ' to fill' : 'nothing to fill now')(g.filter(x => !x.later).length)}</small></summary><div class="cbody">` +
       g.map(x => { const h = howTo(id, x);
         return `<div class="miss"><div class="what"><b>${esc(x.label)}</b><em>${esc(x.range)}${h.status ? ' · ' + esc(h.status) : ''}</em></div>${h.status ? '' : `<a class="chip go" href="${esc(issueURL(id, x))}" target="_blank" rel="noopener">Send data</a>`}
-          <details class="how"><summary>How to get it</summary><ol>${h.steps.map(t => `<li>${h.html ? t : esc(t)}</li>`).join('')}</ol>${h.links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}</details></div>`; }).join('') +
+          <details class="how" data-g="${esc(gk(id, x))}"${store.open === gk(id, x) ? ' open' : ''}><summary>How to get it</summary><ol>${h.steps.map((t, i) => { const k = gk(id, x) + '|' + i;
+            return `<li><label><input type="checkbox" data-ck="${esc(k)}"${store.ck[k] ? ' checked' : ''}><span>${h.html ? t : esc(t)}</span></label></li>`; }).join('')}</ol>${h.links.map(([u, t]) => `<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('<br>')}${h.links.length ? `<p class="tip">${wide() ? 'The link opens in a window on the right half of your screen, so these steps stay in view.' : 'The link opens in a new tab. On iPhone, swipe left or right on the address bar to flip between it and these steps. Your ticks are saved.'}</p>` : ''}</details></div>`; }).join('') +
       `</div></details>`).join('');
     $('mmore').style.display = q || showAll || list.length <= 30 ? 'none' : '';
   }
   $('mfind').addEventListener('input', renderMissing);
   $('mmore').addEventListener('click', () => { showAll = true; renderMissing(); });
+  const gk = (id, x) => id + '|' + x.key + '|' + x.range;
+  const store = (() => { try { return Object.assign({open: '', ck: {}}, JSON.parse(localStorage.getItem('atlas.help') || '{}')); } catch (e) { return {open: '', ck: {}}; } })();
+  const save = () => { try { localStorage.setItem('atlas.help', JSON.stringify(store)); } catch (e) {} };
+  const wide = () => matchMedia('(min-width: 900px) and (pointer: fine)').matches;
+  const mlist = $('mlist');
+  mlist.addEventListener('change', e => { const c = e.target.closest('[data-ck]'); if (c) { if (c.checked) store.ck[c.dataset.ck] = 1; else delete store.ck[c.dataset.ck]; save(); } });
+  mlist.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.how')) { if (d.open) store.open = d.dataset.g; else if (store.open === d.dataset.g) store.open = ''; save(); } }, true);
+  mlist.addEventListener('click', e => {
+    const a = e.target.closest('a.src'); if (!a || !wide()) return;
+    const W = screen.availWidth, H = screen.availHeight, w = Math.round(W / 2);
+    const win = window.open(a.href, 'atlasSource', `popup,width=${w},height=${H},left=${W - w},top=0`);
+    if (win) { e.preventDefault(); win.focus(); }
+  });
   function openMissing(id) { $('mfind').value = NAME[id]; renderMissing(); const d = $('m-' + id); if (d) { d.open = true; d.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); } }
   renderMissing();
 
