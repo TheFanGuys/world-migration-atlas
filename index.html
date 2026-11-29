@@ -28,7 +28,7 @@ h1{margin:0;font-size:clamp(15px,2vw,18px);font-weight:600;color:var(--out)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:12px}
 @media(min-width:960px){.grid{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
 .mapbox{background:#091222;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-#map{display:block;width:100%;aspect-ratio:1000/470;touch-action:manipulation}
+#map{display:block;width:100%;aspect-ratio:1000/470;touch-action:pan-y;cursor:grab}#map.dragging{cursor:grabbing}.mapwrap{position:relative}.zoombtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.zoombtns button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#11203ae6;font-size:20px;font-weight:700;line-height:1}.zoombtns button#zhome{font-size:13px}
 .land{fill:var(--land);stroke:var(--edge);stroke-width:.4;vector-effect:non-scaling-stroke;cursor:pointer}
 .land.sel{stroke:#fff;stroke-width:1.5}
 .arc,.flow{fill:none;stroke-linecap:round;pointer-events:none}
@@ -82,7 +82,7 @@ button.row:hover{background:#18294a}
 /* map-only mode */
 body.full{overflow:hidden}
 body.full .mapbox{position:fixed;inset:0;z-index:20;border:0;border-radius:0;display:flex;flex-direction:column}
-body.full #map{flex:1;aspect-ratio:auto;height:auto;min-height:0}
+body.full #map{flex:1;aspect-ratio:auto;height:auto;min-height:0;touch-action:none}body.full .mapwrap{flex:1;display:flex;min-height:0}
 body.full .panel{position:fixed;z-index:30;right:12px;top:12px;width:min(390px,calc(100vw - 24px));max-height:calc(100vh - 150px);overflow:auto;box-shadow:0 12px 40px #0009}
 body.full:not(.picked) .panel{display:none}
 @media(max-width:700px){body.full .panel{left:8px;right:8px;top:auto;bottom:118px;width:auto;max-height:52vh}}
@@ -126,7 +126,7 @@ footer{color:var(--dim);font-size:13px;margin-top:28px;max-width:85ch}
   <div class="grid" id="top-map">
     <div>
       <div class="mapbox">
-        <svg id="map" viewBox="0 0 1000 470" role="img" aria-label="World map of migration"></svg>
+        <div class="mapwrap"><svg id="map" viewBox="0 0 1000 470" role="img" aria-label="World map of migration. Pinch or scroll to zoom, drag to move."></svg><div class="zoombtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Whole world">World</button></div></div>
         <div class="legend"><span><i style="background:#f5a623"></i>More arriving</span><span><i style="background:#5fd0d6"></i>More leaving</span><span>Streams run origin → destination</span><span id="banner"></span></div>
         <div class="bar">
           <button id="play" class="round" aria-label="Play">▶</button>
@@ -280,7 +280,9 @@ function start(GEO, UN, FILES) {
   const svg = $('map'), slider = $('slider'), playBtn = $('play'), panel = $('panel');
 
   const gLand = el('g', {}, svg), byId = {};
-  for (const s of GEO.shapes) { const p = el('path', {d: s.d, class: 'land'}, gLand); byId[s.id] = p; p.addEventListener('click', () => select(s.id)); }
+  let dragged = false;
+  const addShape = s => { if (byId[s.id]) { byId[s.id].setAttribute('d', s.d); return; } const p = el('path', {d: s.d, class: 'land'}, gLand); byId[s.id] = p; p.addEventListener('click', () => { if (!dragged) select(s.id); }); };
+  for (const s of GEO.shapes) addShape(s);
   const gArcs = el('g', {}, svg), gLbl = el('g', {}, svg);
   for (const p of PAIRS) {
     const A = GEO.P[p.o], B = GEO.P[p.d]; if (!A || !B) continue;
@@ -326,6 +328,7 @@ function start(GEO, UN, FILES) {
       rows.filter(([p]) => { const o = p.o === sel ? p.d : p.o; if (seen.has(o)) return false; seen.add(o); return true; }).slice(0, small ? 5 : 8).forEach(([p, m]) => {
         const other = p.o === sel ? p.d : p.o, P = GEO.P[other]; if (!P) return;
         const txt = (p.o === sel ? '→ ' : '← ') + NAME[other] + ' ' + fmt(m), w = txt.length*fs*.58;
+        if (P[0] < vb[0] || P[0] > vb[0]+vb[2] || P[1] < vb[1] || P[1] > vb[1]+vb[3]) return;
         const x = Math.max(vb[0]+w/2+3*sc, Math.min(vb[0]+vb[2]-w/2-3*sc, P[0])), bx = [x-w/2, P[1]-5*sc-fs, x+w/2, P[1]-5*sc];
         if (placed.some(q => bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1])) return;
         placed.push(bx);
@@ -404,23 +407,67 @@ function start(GEO, UN, FILES) {
 
   // ---- zoom ----
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MINW = GEO.W / 40;
+  const fit = (v) => { let [x, y, w, h] = v; w = Math.max(MINW, Math.min(GEO.W, w)); h = w * GEO.H / GEO.W;
+    x = Math.max(-w * .3, Math.min(GEO.W - w * .7, x)); y = Math.max(-h * .3, Math.min(GEO.H - h * .7, y)); return [x, y, w, h]; };
   function boxFor(id) {
     if (!id || !GEO.B[id]) return [0,0,GEO.W,GEO.H];
-    let [x0,y0,x1,y1] = GEO.B[id];
-    const y = Math.max(year, 1990);
-    live.filter(p => (p.o === id || p.d === id) && (val(p.s, y) || 0) >= .1).sort((a,b) => val(b.s, y) - val(a.s, y)).slice(0, 6)
-      .forEach(p => { const P = GEO.P[p.o === id ? p.d : p.o]; if (P) { x0 = Math.min(x0,P[0]); y0 = Math.min(y0,P[1]); x1 = Math.max(x1,P[0]); y1 = Math.max(y1,P[1]); } });
-    let w = (x1-x0)*1.25 + 30, h = (y1-y0)*1.25 + 30; const cx = (x0+x1)/2, cy = (y0+y1)/2;
+    const [x0,y0,x1,y1] = GEO.B[id];
+    let w = Math.max((x1-x0)*1.6, 40), h = Math.max((y1-y0)*1.6, 40*GEO.H/GEO.W); const cx = (x0+x1)/2, cy = (y0+y1)/2;
     if (w/h > GEO.W/GEO.H) h = w*GEO.H/GEO.W; else w = h*GEO.W/GEO.H;
-    if (w > GEO.W) { w = GEO.W; h = GEO.H; }
-    return [Math.max(0, Math.min(GEO.W-w, cx-w/2)), Math.max(0, Math.min(GEO.H-h, cy-h/2)), w, h];
+    if (w >= GEO.W) return [0,0,GEO.W,GEO.H];
+    return fit([cx-w/2, cy-h/2, w, h]);
   }
+  let anim = 0;
+  const setVB = v => { vb = v; svg.setAttribute('viewBox', vb.join(' ')); draw(); };
   function zoomTo(t) {
-    const from = vb.slice(), t0 = performance.now(), dur = reduce ? 0 : 650;
-    const step = now => { const p = dur ? Math.min(1, (now-t0)/dur) : 1, e = p < .5 ? 2*p*p : 1 - (-2*p+2)**2/2;
-      vb = from.map((v,i) => v + (t[i]-v)*e); svg.setAttribute('viewBox', vb.join(' ')); draw(); if (p < 1) requestAnimationFrame(step); };
+    const from = vb.slice(), t0 = performance.now(), dur = reduce ? 0 : 650, me = ++anim;
+    const step = now => { if (me !== anim) return; const p = dur ? Math.min(1, (now-t0)/dur) : 1, e = p < .5 ? 2*p*p : 1 - (-2*p+2)**2/2;
+      setVB(from.map((v,i) => v + (t[i]-v)*e)); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
+  // zoom by factor k around a point (map units)
+  const zoomAt = (k, px, py) => { anim++; const w = Math.max(MINW, Math.min(GEO.W, vb[2] / k)), r = w / vb[2];
+    setVB(fit([px - (px - vb[0]) * r, py - (py - vb[1]) * r, w, w * GEO.H / GEO.W])); };
+  const toMap = (cx, cy) => { const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy; const m = svg.getScreenCTM(); const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; };
+  const center = () => [vb[0] + vb[2]/2, vb[1] + vb[3]/2];
+  $('zin').addEventListener('click', () => { const c = center(); zoomTo(fit([c[0]-vb[2]/4, c[1]-vb[3]/4, vb[2]/2, vb[3]/2])); });
+  $('zout').addEventListener('click', () => { const c = center(), w = Math.min(GEO.W, vb[2]*2); zoomTo(w >= GEO.W ? [0,0,GEO.W,GEO.H] : fit([c[0]-w/2, c[1]-w*GEO.H/GEO.W/2, w, w*GEO.H/GEO.W])); });
+  $('zhome').addEventListener('click', () => zoomTo([0,0,GEO.W,GEO.H]));
+
+  // mouse wheel / trackpad
+  svg.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = toMap(e.clientX, e.clientY); zoomAt(Math.exp(-e.deltaY * .0025), x, y); }, {passive: false});
+  // drag to move, pinch to zoom
+  const pts = new Map(); let startDist = 0, startVB = null, startMid = null, moved = 0;
+  svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; dragged = false; startVB = vb.slice();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; startDist = Math.hypot(a[0]-b[0], a[1]-b[1]); startMid = [(a[0]+b[0])/2, (a[1]+b[1])/2]; } });
+  svg.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const m = svg.getScreenCTM(); if (!m) return;
+    if (pts.size === 1) {
+      const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy);
+      if (moved < 6) return;
+      dragged = true; svg.classList.add('dragging'); anim++;
+      setVB(fit([vb[0] - dx / m.a, vb[1] - dy / m.d, vb[2], vb[3]]));
+    } else if (pts.size === 2 && startDist) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), mid = [(a[0]+b[0])/2, (a[1]+b[1])/2];
+      dragged = true; anim++;
+      const [px, py] = toMap(startMid[0], startMid[1]);
+      vb = startVB.slice(); const k = d / startDist, w = Math.max(MINW, Math.min(GEO.W, vb[2] / k)), r = w / vb[2];
+      const nv = [px - (px - vb[0]) * r, py - (py - vb[1]) * r, w, w * GEO.H / GEO.W];
+      const sc = w / svg.clientWidth; nv[0] -= (mid[0] - startMid[0]) * sc; nv[1] -= (mid[1] - startMid[1]) * sc;
+      setVB(fit(nv));
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) startDist = 0; if (!pts.size) { svg.classList.remove('dragging'); setTimeout(() => dragged = false, 0); } else { startVB = vb.slice(); } };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', up);
+  // double-tap / double-click zooms in there
+  svg.addEventListener('dblclick', e => { e.preventDefault(); const [x, y] = toMap(e.clientX, e.clientY); zoomAt(2, x, y); });
+
+  // swap in the detailed map once it has loaded
+  getJSON('data/map-detail.json').then(d => { for (const sh of d.shapes) addShape(sh); draw(); }).catch(() => {});
+
   function select(id) {
     sel = id && NAME[id] ? id : null; lastPanel = '';
     document.body.classList.toggle('picked', !!sel);

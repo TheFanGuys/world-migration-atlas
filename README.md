@@ -18,7 +18,8 @@ Most countries have no data before 1990, and nothing after 2024 yet. The site li
 | File | What it is |
 |---|---|
 | `index.html` | The whole app — one file, no build step |
-| `data/map.json` | Country shapes (Natural Earth via world-atlas) |
+| `data/map.json` | Country shapes, light version that loads first (Natural Earth via world-atlas) |
+| `data/map-detail.json` | Detailed country shapes, swapped in after the page loads |
 | `data/un-2024.json` | UN migrant stock 2024, in thousands |
 | `data/countries/*.json` | Added data, one file per country |
 | `data/TEMPLATE.csv` | Blank sheet for sending numbers |
