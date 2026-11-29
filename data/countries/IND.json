@@ -1,0 +1,144 @@
+{
+ "iso3": "IND",
+ "name": "India",
+ "credit": "Chris Fogarty — \"India emigration 1960–2026\" video (v2)",
+ "sources": [
+  "World Bank Global Bilateral Migration (1960–80)",
+  "UN DESA (1990–2024)",
+  "India MEA"
+ ],
+ "leaving": {
+  "label": "Born in India, living abroad",
+  "points": [
+   [
+    1960,
+    9080000
+   ],
+   [
+    1966,
+    8590000
+   ],
+   [
+    1972,
+    8120000
+   ],
+   [
+    1978,
+    7720000
+   ],
+   [
+    1984,
+    7180000
+   ],
+   [
+    1990,
+    6580000
+   ],
+   [
+    1996,
+    7080000
+   ],
+   [
+    2002,
+    8470000
+   ],
+   [
+    2008,
+    11210000
+   ],
+   [
+    2014,
+    14690000
+   ],
+   [
+    2019.9,
+    16280000
+   ],
+   [
+    2021.2,
+    17030000
+   ],
+   [
+    2022.5,
+    17530000
+   ],
+   [
+    2023.7,
+    18030000
+   ],
+   [
+    2024.5,
+    18530000
+   ]
+  ]
+ },
+ "destinations": {
+  "USA": [
+   [
+    1966,
+    48000
+   ]
+  ],
+  "ARE": [
+   [
+    1966,
+    13000
+   ]
+  ],
+  "SAU": [
+   [
+    1966,
+    47000
+   ]
+  ],
+  "PAK": [
+   [
+    1966,
+    5430000
+   ]
+  ],
+  "KWT": [
+   [
+    1966,
+    15000
+   ]
+  ],
+  "GBR": [
+   [
+    1966,
+    278000
+   ]
+  ],
+  "CAN": [
+   [
+    1966,
+    31000
+   ]
+  ],
+  "AUS": [
+   [
+    1966,
+    16000
+   ]
+  ],
+  "OMN": [
+   [
+    1966,
+    28000
+   ]
+  ],
+  "QAT": [
+   [
+    1966,
+    1000
+   ]
+  ]
+ },
+ "notes": [
+  "Before 1990 the source is the World Bank; from 1990 it is the UN. The dip around 1990 is a change of source, not a real drop."
+ ],
+ "facts": [
+  "Money sent home in 2025: $150.7B",
+  "H-1B approvals FY2024: 283,397 (71% of all)"
+ ]
+}

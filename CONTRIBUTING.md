@@ -1,0 +1,47 @@
+# How to add data
+
+Thanks for helping fill in the World Migration Atlas. You don't need to code.
+
+## The easy way (no code)
+
+1. Open the map and go to **Missing data**: https://thefanguys.github.io/world-migration-atlas/#missing
+2. Pick a country and a gap — for example *Mexico · People arriving · 1960–1989*.
+3. Find the numbers. Good places to look:
+   - **World Bank Global Bilateral Migration** — every country pair for 1960, 1970, 1980, 1990 and 2000: https://datacatalog.worldbank.org/search/dataset/0039577
+   - **UN DESA International Migrant Stock 2024** (what the map already uses for 1990–2024): https://www.un.org/development/desa/pd/content/international-migrant-stock
+   - **The country's own census office** — list of every one: https://unstats.un.org/home/nso_sites/
+   - **IPUMS International** (old census records, free sign-up): https://international.ipums.org/international/
+4. Tap **Send data** next to the gap. A form opens here on GitHub with the country already filled in. Paste the numbers as `year, people`, paste your source link, and submit.
+5. A maintainer checks it and adds it. The map then uses your numbers and credits you.
+
+### What counts
+
+- **Arriving** = everyone living in the country who was born somewhere else (the "foreign-born" or "immigrant stock").
+- **Leaving** = everyone born in the country who now lives somewhere else (the "emigrant stock" or "diaspora", born there only — not descendants).
+- **Country to country** = e.g. people born in Mexico living in the United States.
+- Use **head counts**, not yearly arrivals. If the census counted citizenship instead of birthplace, say so in the notes.
+
+## The direct way (for people comfortable with GitHub)
+
+Each country with added data has a file in `data/countries/`, named by its 3-letter code (`MEX.json`). Copy `data/countries/USA.json` as a pattern:
+
+```json
+{
+  "iso3": "MEX",
+  "name": "Mexico",
+  "credit": "Your name — where it came from",
+  "sources": ["INEGI census 1960–1990"],
+  "arriving": { "label": "Born abroad, living in Mexico", "points": [[1960, 223000], [1970, 191000]] },
+  "leaving":  { "label": "Born in Mexico, living abroad", "points": [[1960, 575000]] },
+  "destinations": { "USA": [[1960, 576000]] },
+  "origins": { "GTM": [[1980, 41000]] },
+  "notes": ["Anything a reader should know"],
+  "facts": ["Optional extra numbers shown on the card"]
+}
+```
+
+- `points` are `[year, people]`. Years can have decimals (2024.5 = mid-2024).
+- `destinations` = people born here living in that country. `origins` = people born in that country living here.
+- Add the 3-letter code to `data/countries/index.json`, then open a pull request.
+
+Where a country file has numbers, the map uses them instead of the UN figures for those years.

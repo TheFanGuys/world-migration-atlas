@@ -1,0 +1,67 @@
+name: Send migration data
+description: Fill a gap on the World Migration Atlas map.
+title: "Data: "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! Every number needs a source link. "Arriving" = people born in another country living there. "Leaving" = people born there living in other countries. Use head counts (everyone living there), not yearly arrivals.
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      placeholder: Mexico
+    validations:
+      required: true
+  - type: input
+    id: iso3
+    attributes:
+      label: 3-letter country code (if you know it)
+      placeholder: MEX
+  - type: dropdown
+    id: measure
+    attributes:
+      label: What are these numbers?
+      options:
+        - Arriving — people born abroad living in this country
+        - Leaving — people born in this country living abroad
+        - Country to country — e.g. born in Mexico, living in the United States
+        - Something else (explain below)
+    validations:
+      required: true
+  - type: input
+    id: years
+    attributes:
+      label: Years covered
+      placeholder: 1960–1989
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: The numbers
+      description: One per line as `year, people`. For country-to-country add the other country, `year, people, other country`. You can also drag a CSV or spreadsheet file into this box.
+      placeholder: |
+        1960, 223000
+        1970, 191000
+        1980, 268000
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: Where these numbers came from — a web page, table or document.
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you? (optional)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      description: Anything odd about the numbers — e.g. census counted citizenship instead of birthplace, or a border change.

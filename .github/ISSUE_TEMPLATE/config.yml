@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: See every gap that needs data
+    url: https://thefanguys.github.io/world-migration-atlas/#missing
+    about: The full missing-data list, country by country, with links to sources.
