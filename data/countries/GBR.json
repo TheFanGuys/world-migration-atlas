@@ -87,5 +87,34 @@
  "facts": [
   "All long-term arrivals 2022–2025: 4.69M",
   "Small boat arrivals 2018–Nov 2026: 216,593"
- ]
+ ],
+ "population": {
+  "label": "Total population (from the video, before 1990)",
+  "points": [
+   [
+    1961,
+    52800000
+   ],
+   [
+    1965,
+    54300000
+   ],
+   [
+    1970,
+    55800000
+   ],
+   [
+    1975,
+    56100000
+   ],
+   [
+    1980,
+    56400000
+   ],
+   [
+    1985,
+    56900000
+   ]
+  ]
+ }
 }

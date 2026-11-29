@@ -93,5 +93,42 @@
  },
  "facts": [
   "All migrant arrivals 2022–23 to 2024–25: about 1.97M, about 1.38M on temporary visas"
- ]
+ ],
+ "population": {
+  "label": "Total population (from the video, before 1990)",
+  "points": [
+   [
+    1960,
+    10300000
+   ],
+   [
+    1963,
+    10900000
+   ],
+   [
+    1967,
+    11700000
+   ],
+   [
+    1971,
+    12700000
+   ],
+   [
+    1975,
+    13300000
+   ],
+   [
+    1979,
+    14100000
+   ],
+   [
+    1983,
+    14900000
+   ],
+   [
+    1987,
+    15700000
+   ]
+  ]
+ }
 }
