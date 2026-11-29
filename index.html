@@ -130,7 +130,9 @@ body.cv{overflow:hidden}
 .cvbar{display:flex;align-items:center;gap:10px;padding:8px max(3vw,14px) 12px}
 .cvempty{fill:var(--warn);font-weight:600}
 .cvlbl{font-weight:700;paint-order:stroke;stroke:#0a1730;stroke-linejoin:round}
-@media(max-width:760px){.cvbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.cvpanel{align-self:stretch}}
+@media(max-width:760px){.cvlegend{font-size:11px;gap:4px 10px}.cvlegend .cvflowkey{margin-top:2px}.cvbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.cvpanel{align-self:stretch}}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px 10px;margin:6px 0 4px}.io b{display:block;font-size:11px;font-weight:700}.io span{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}.io small{display:block;font-size:11px;color:var(--dim)}
+.cvflowkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:6px}.cvflowkey svg{width:16px;height:12px;vertical-align:-2px;margin-right:3px}
 .chip.cvopen{background:var(--in);color:#1b1200;border-color:var(--in);margin-top:12px}
 .more{margin-top:10px}
 </style>
@@ -205,7 +207,7 @@ body.cv{overflow:hidden}
     <span class="ends">1960</span><input id="cvslider" type="range" min="1960" max="2026" step="0.25" aria-label="Year"><span class="ends">2026</span>
   </div>
 </div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="pp" viewBox="0 0 10 20"><circle cx="5" cy="3.4" r="3.1"/><rect x="1" y="7.4" width="8" height="12.4" rx="3.6"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="pp" viewBox="0 0 10 20"><circle cx="5" cy="3.4" r="3.1"/><rect x="1" y="7.4" width="8" height="12.4" rx="3.6"/></symbol><symbol id="pl" viewBox="0 0 24 24"><path d="M23 12c0-.9-.7-1.5-1.6-1.5H15L9.6 2H7.4l2.7 8.5H4.6L2.8 8H1l1.2 4L1 16h1.8l1.8-2.5h5.5L7.4 22h2.2l5.4-8.5h6.4c.9 0 1.6-.6 1.6-1.5z"/></symbol><symbol id="bt" viewBox="0 0 24 14"><path d="M1 7h22l-3.5 6h-15z"/><path d="M8 7V1h1.6l5 6z"/></symbol></defs></svg>
 
 <script>
 {
@@ -287,6 +289,7 @@ function start(GEO, UN, FILES) {
       for (const part of parts) for (const r of ranges(part)) g.push({key, label, range: rtxt(r), a: r[0], b: r[1], n: r[1]-r[0]+1, later: r[0] >= 2026});
     }
     const early = PAIRS.some(p => (p.o === id || p.d === id) && p.s.length && p.s[0][0] < 1990);
+    if (!(CON[id] && CON[id].f.flows)) g.push({key: 'flows', label: 'Yearly arrivals, boats, border crossings and removals', range: '1960–2026', a: 1960, b: 2026, n: 0});
     if (!early) g.push({key: 'corridors', label: 'Where people came from and went (country by country)', range: '1960–1989', a: 1960, b: 1989, n: 30});
     return g;
   }
@@ -296,6 +299,12 @@ function start(GEO, UN, FILES) {
   function howTo(id, x) {
     const n = NAME[id], over = CON[id] && CON[id].f.howto && CON[id].f.howto[x.key + ' ' + x.range];
     if (over) return over;
+    if (x.key === 'flows') return {html: true, steps: [
+      `These are the moving planes, boats and walkers in the country view. There's no single world source, so they come from ${esc(n)}'s own government.`,
+      `Look for yearly counts of: <b>new permanent residents</b> or immigrant visas, <b>refugees resettled</b>, <b>asylum claims</b>, <b>people arriving by boat</b> or <b>caught crossing the border</b>, and <b>removals / deportations</b>.`,
+      `Usually published by the immigration ministry or interior ministry, or the national statistics office. Search "${esc(n)} immigration statistics yearly".`,
+      `Send each one as <b>year, people</b>, one per line, and say in Notes which kind it is (for example "removals").`],
+      links: [[NSO, 'UN list of national statistics offices (page heading: "Partners")']]};
     if (x.later) return {status: 'Not published yet', steps: [`Nobody has published ${x.range} numbers yet. Skip this one for now.`], links: []};
     if (x.a >= 2025) return {steps: [
       `The UN hasn't published anything after 2024 yet.`,
@@ -609,7 +618,7 @@ function start(GEO, UN, FILES) {
       CV.id = id; select(id); setFull(false);
       document.body.classList.add('cv'); $('cview').hidden = false;
       try { history.replaceState(null, '', '#country-' + (C[id].iso3 || id)); } catch (e) {}
-      buildCountry(); drawCountry();
+      buildCountry(); drawCountry(); fxLast = 0; requestAnimationFrame(fxLoop);
     });
   }
   function closeCountry() {
@@ -645,17 +654,94 @@ function start(GEO, UN, FILES) {
     // draw the stage
     cmap.setAttribute('viewBox', view.join(' '));
     cmap.innerHTML = `<path d="${d || ''}" fill="#1d3b63" stroke="#4d79a8" stroke-width="${s*.06}" stroke-linejoin="round"/>
-      <g id="cvgray"></g><g id="cvgold"></g><g id="cvteal"></g><g id="cvlbl"></g><text id="cvmsg" class="cvempty" text-anchor="middle"></text>`;
+      <g id="cvgray"></g><g id="cvgold"></g><g id="cvteal"></g><g id="cvfx"></g><g id="cvlbl"></g><text id="cvmsg" class="cvempty" text-anchor="middle"></text>`;
     const mk = (g, pts, cls, h) => pts.forEach(([x, y]) => { const u = el('use', {href: '#pp', x: x - h*.25, y: y - h*.5, width: h*.5, height: h, class: cls}, g); u.style.display = 'none'; });
     mk(cmap.querySelector('#cvgray'), CV.grayPts, 'g', s*.62);
     mk(cmap.querySelector('#cvgold'), CV.goldPts, 'o', s);
     cmap.querySelectorAll('use.g').forEach(u => { u.setAttribute('fill', '#8fa3c0'); u.setAttribute('fill-opacity', '.5'); });
     cmap.querySelectorAll('use.o').forEach(u => { u.setAttribute('fill', '#f5b301'); u.setAttribute('stroke', '#4a3200'); u.setAttribute('stroke-width', '.6'); });
     CV.tealKey = '';
+    // ---- flows (planes, boats, walkers) from the country's own data ----
+    CV.flows = (CON[id] && CON[id].f.flows || []).filter(f => f.kind !== 'panel' || true);
+    // each moving flow gets its own scale (like the videos), peaking at about 4 icons a second
+    for (const f of CV.flows) { let m = 0; for (const [, v] of f.points) m = Math.max(m, v); f._u = m ? nice(Math.max(m / 4, 1)) : 0; }
+    CV.fu = CV.flows.some(f => f._u);
+    const inside = CV.goldPts.concat(CV.grayPts);
+    for (const f of CV.flows) {
+      if (!f.from || !BY3[f.from] || !GEO.P[BY3[f.from]]) continue;
+      const P = GEO.P[BY3[f.from]], T = f.at_xy || P;
+      f._src = P;
+      // landing spots: the points inside the country nearest the crossing point (or the country they come from)
+      f._shore = inside.slice().sort((a, b) => Math.hypot(a[0]-T[0], a[1]-T[1]) - Math.hypot(b[0]-T[0], b[1]-T[1])).slice(0, f.at_xy ? 6 : 16);
+    }
+    CV.sprites = []; CV.acc = {}; CV.fx = cmap.querySelector('#cvfx');
+    const fic = (sym, c) => `<svg viewBox="${sym === 'pp' ? '0 0 10 20' : sym === 'bt' ? '0 0 24 14' : '0 0 24 24'}"><use href="#${sym}" fill="${c}"/></svg>`;
+    const kinds = {'plane-in': 'pl', 'plane-out': 'pl', 'boat-in': 'bt', 'walk-in': 'pp'};
+    const moving = CV.flows.filter(f => kinds[f.kind]);
+    CV.flowLegend = moving.length ? `<span class="cvflowkey">${moving.map(f => `<span>${fic(kinds[f.kind], f.color)}${esc(f.label)}</span>`).join('')}</span><span class="cvflowkey" style="width:100%">1 icon a second = ${moving.map(f => `${esc(f.label.toLowerCase())} ${f._u >= 1000 ? people(f._u) : f._u} a year`).join(' · ')}</span>` : '';
     $('cvtitle').innerHTML = `<b>${esc(NAME[id]).toUpperCase()}</b> · ARRIVING &amp; LEAVING · 1960–2026`;
     const ic = (c) => `<svg viewBox="0 0 10 20"><use href="#pp" fill="${c}"/></svg>`;
     $('cvlegend').innerHTML = (CV.gunit !== CV.unit ? `<span>${ic('#8fa3c0')}= ${people(CV.gunit)} born here</span>` : `<span>${ic('#8fa3c0')}= ${people(CV.unit)} born here</span>`) +
       `<span>${ic('#f5b301')}= ${people(CV.unit)} born abroad, living here</span><span>${ic('#5fd0d6')}= ${people(CV.unit)} born here, living abroad</span>`;
+    $('cvlegend').innerHTML += CV.flowLegend || '';
+  }
+
+  function flowAt(f, y) {
+    const yi = Math.floor(y), pts = f.points; if (!pts.length) return {v: null};
+    const hit = pts.find(p => p[0] === yi);
+    if (hit) return {v: hit[1], est: (f.estimated || []).includes(yi)};
+    let a = null, b = null; for (const p of pts) { if (p[0] < yi) a = p; else if (p[0] > yi && !b) b = p; }
+    if (a && b && b[0] - a[0] <= 4) return {v: a[1] + (b[1]-a[1]) * (yi-a[0]) / (b[0]-a[0]), est: true};
+    if (f.fallback) { const g = CV.flows.find(x => x.key === f.fallback); if (g) { const r = flowAt(g, y); if (r.v > 0) return {v: r.v, est: true, via: g.label}; } }
+    return {v: null};
+  }
+  // where an arrival comes from / a removal goes to: weighted by the country's biggest partners
+  function partnerDir(id, inbound) {
+    const y = Math.max(year, 1990), list = live.filter(p => inbound ? p.d === id : p.o === id).map(p => [inbound ? p.o : p.d, val(p.s, y) || 0]).filter(x => x[1] > 0);
+    if (!list.length) return Math.random() * Math.PI * 2;
+    let r = Math.random() * list.reduce((t, x) => t + x[1], 0);
+    for (const [k, w] of list) { r -= w; if (r <= 0) { const P = GEO.P[k]; return P ? Math.atan2(P[1] - CV.c[1], P[0] - CV.c[0]) : 0; } }
+    return 0;
+  }
+  const edgePoint = (a) => { const v = CV.view, cx = CV.c[0], cy = CV.c[1], dx = Math.cos(a), dy = Math.sin(a);
+    const tx = dx > 0 ? (v[0] + v[2] - cx) / dx : dx < 0 ? (v[0] - cx) / dx : 1e9, ty = dy > 0 ? (v[1] + v[3] - cy) / dy : dy < 0 ? (v[1] - cy) / dy : 1e9;
+    const t = Math.min(tx, ty) * .97; return [cx + dx * t, cy + dy * t]; };
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  function spawn(f) {
+    if (CV.sprites.length > 110) return;
+    const s = CV.s, inside = CV.goldPts.length ? CV.goldPts.concat(CV.grayPts) : [CV.c];
+    let a, b, sym, w, h, dur;
+    if (f.kind === 'plane-in') { a = edgePoint(partnerDir(CV.id, true)); b = pick(inside); sym = 'pl'; w = h = s * 1.1; dur = 2.8; }
+    else if (f.kind === 'plane-out') { a = pick(inside); b = edgePoint(partnerDir(CV.id, true)); sym = 'pl'; w = h = s * 1.1; dur = 2.8; }
+    else if (f.kind === 'boat-in' || f.kind === 'walk-in') {
+      b = pick(f._shore || inside); const src = f._src || [b[0], b[1] + 1];
+      let dx = src[0] - b[0], dy = src[1] - b[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      if (f.kind === 'boat-in') { const reach = Math.min(L, s * 9); a = [b[0] + dx * reach + (Math.random() - .5) * s * 2, b[1] + dy * reach + (Math.random() - .5) * s * 2]; sym = 'bt'; w = s * 1.2; h = s * .7; dur = 4.2; }
+      else { a = [b[0] + dx * s * 3.2 + (Math.random() - .5) * s, b[1] + dy * s * 3.2 + (Math.random() - .5) * s]; sym = 'pp'; w = s * .42; h = s * .84; dur = 3.2; }
+    }
+    else return;
+    const u = el('use', {href: '#' + sym, width: w, height: h, fill: f.color}, CV.fx);
+    CV.sprites.push({u, a, b, w, h, t: 0, dur, rot: sym === 'pl', ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI});
+  }
+  let fxLast = 0;
+  function fxLoop(now) {
+    if (!CV.id) { fxLast = 0; return; }
+    const dt = fxLast ? Math.min(.1, (now - fxLast) / 1000) : 0; fxLast = now;
+    if (!reduce && CV.fu) for (const f of CV.flows) {
+      if (f.kind === 'panel') continue;
+      const r = flowAt(f, year).v; if (!r || r <= 0) continue;
+      CV.acc[f.key] = (CV.acc[f.key] || Math.random()) + dt * r / f._u;
+      while (CV.acc[f.key] >= 1) { CV.acc[f.key] -= 1; spawn(f); }
+    }
+    CV.sprites = CV.sprites.filter(sp => {
+      sp.t += dt; const p = Math.min(1, sp.t / sp.dur), e = p < .5 ? 2*p*p : 1 - (-2*p+2)**2/2;
+      const x = sp.a[0] + (sp.b[0] - sp.a[0]) * e, y = sp.a[1] + (sp.b[1] - sp.a[1]) * e;
+      sp.u.setAttribute('transform', sp.rot ? `translate(${x},${y}) rotate(${sp.ang}) translate(${-sp.w/2},${-sp.h/2})` : `translate(${x - sp.w/2},${y - sp.h/2})`);
+      sp.u.setAttribute('opacity', p < .1 ? p * 10 : p > .85 ? (1 - p) / .15 : 1);
+      if (p >= 1) { sp.u.remove(); return false; }
+      return true;
+    });
+    requestAnimationFrame(fxLoop);
   }
 
   function layoutTeal(dests) {
@@ -712,6 +798,9 @@ function start(GEO, UN, FILES) {
     const rowsOf = (arr, col) => arr.map(([k, m]) => bar(NAME[k], m, arr[0][1], col, k)).join('');
     $('cvpanel').innerHTML = `<div class="cvyear">${est ? '≈' : ''}${yr}</div>
       <div class="cvsub">${est ? 'ESTIMATED BETWEEN DATA YEARS' : 'DATA YEAR'}${P ? ` · POPULATION ≈${fmt(P)}` : ''}</div>
+      ${(() => { const fl = CV.flows || []; if (!fl.length) return '';
+        const cells = fl.map(f => { const r = flowAt(f, year); return `<div><b style="color:${f.color}">${esc(f.label.toUpperCase())}</b><span style="color:${f.color}">${r.v == null ? '—' : (r.est ? '≈' : '') + (Math.abs(r.v) >= 1e4 ? fmt(r.v / 1e6) : Math.round(r.v).toLocaleString())}</span><small>${r.via ? 'via ' + esc(r.via) : r.est ? 'estimate' : r.v == null ? 'no figure' : ''}</small></div>`; }).join('');
+        return `<div class="cvk">IN &amp; OUT · ${yr} <span style="font-weight:500">(${esc(CON[id].f.flows_year || '')})</span></div><div class="io">${cells}</div>`; })()}
       <div class="cvk">BORN ABROAD, LIVING HERE</div>
       <div class="cvbig cin">${I.m != null ? (I.est ? '≈' : '') + fmt(I.m) : '—'}</div>
       ${I.m != null && P ? `<div class="meter"><i style="width:${Math.min(100, I.m/P*100).toFixed(1)}%;background:#f5b301"></i></div><div class="cvnote">${pct(I.m, P)} of everyone living here${fi && fi[0] < yr ? ` · ${(I.m/fi[1]).toFixed(1)}× since ${fi[0]}` : ''}</div>` : ''}
@@ -720,10 +809,12 @@ function start(GEO, UN, FILES) {
       ${O.m != null && P ? `<div class="cvnote">Like ${pct(O.m, P)} of the population at home${fo && fo[0] < yr ? ` · ${(O.m/fo[1]).toFixed(1)}× since ${fo[0]}` : ''}</div>` : ''}
       ${ins.length ? `<div class="cvk">CAME FROM</div>${rowsOf(ins, '#f5b301')}` : ''}
       ${outs.length ? `<div class="cvk">WENT TO</div>${rowsOf(outs, '#5fd0d6')}` : ''}
+      ${(CV.flows || []).filter(f => f.note).map(f => `<p class="cvnote"><b style="color:${f.color}">${esc(f.label)}:</b> ${esc(f.note)}</p>`).join('')}
+      ${CON[id] && CON[id].f.flows ? '' : `<p class="cvnote" style="margin-top:12px">No yearly arrival, boat, border or removal numbers for ${esc(NAME[id])} yet. <a href="#m-${id}" data-goto2="${id}">Help add them</a>.</p>`}
       <p class="cvnote" style="margin-top:12px">Icons are placed at random inside the country, not where people actually live. ${CON[id] ? esc(CON[id].f.credit) + '; ' : ''}UN International Migrant Stock 2024.</p>`;
   }
   let cvT = 0; new ResizeObserver(() => { if (!CV.id) return; clearTimeout(cvT); cvT = setTimeout(() => { buildCountry(); drawCountry(); }, 150); }).observe(cmap);
-  $('cvpanel').addEventListener('click', e => { const r = e.target.closest('[data-id]'); if (r) openCountry(r.dataset.id); });
+  $('cvpanel').addEventListener('click', e => { const g = e.target.closest('[data-goto2]'); if (g) { e.preventDefault(); closeCountry(); openMissing(g.dataset.goto2); return; } const r = e.target.closest('[data-id]'); if (r) openCountry(r.dataset.id); });
 
   // open straight from a link like #country-MEX
   const fromHash = () => { const m = location.hash.match(/^#country-([A-Za-z0-9]+)$/); if (m) { const id = BY3[m[1].toUpperCase()] || (NAME[m[1]] ? m[1] : null); if (id) openCountry(id); } };

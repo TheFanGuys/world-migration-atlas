@@ -27,6 +27,7 @@ body:
         - Arriving — people born abroad living in this country
         - Leaving — people born in this country living abroad
         - Country to country — e.g. born in Mexico, living in the United States
+        - Yearly flows — new residents, refugees, asylum, boats, border crossings or removals
         - Something else (explain below)
     validations:
       required: true

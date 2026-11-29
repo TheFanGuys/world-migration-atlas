@@ -42,6 +42,10 @@ Each country with added data has a file in `data/countries/`, named by its 3-let
 
 - `points` are `[year, people]`. Years can have decimals (2024.5 = mid-2024).
 - `destinations` = people born here living in that country. `origins` = people born in that country living here.
+- Yearly flows (the moving planes, boats and walkers in the country view) go in `"flows"`. Each one is
+  `{"key": "removed", "label": "Removed", "kind": "plane-out", "color": "#ff5a5a", "points": [[2020, 3383]]}`.
+  `kind` is `plane-in`, `plane-out` (removals), `boat-in`, `walk-in` (with `"from": "MEX"` for the country they come from) or `panel` (number only).
+  See `data/countries/GBR.json` for a full example.
 - Add the 3-letter code to `data/countries/index.json`, then open a pull request.
 
 Where a country file has numbers, the map uses them instead of the UN figures for those years.
