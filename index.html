@@ -102,7 +102,7 @@ details.c summary small{color:var(--warn);font-size:13px;white-space:nowrap}
 .cbody{padding:0 14px 14px}
 .miss{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .miss .what b{display:block}.miss .what em{font-style:normal;color:var(--dim);font-size:13px}
-.links{font-size:13px;color:var(--dim);margin-top:8px;line-height:1.9}
+.how{grid-column:1/-1;font-size:13px;color:var(--dim);line-height:1.5}.how summary{cursor:pointer;color:var(--out);font-weight:600;min-height:32px;display:flex;align-items:center}.how ol{margin:4px 0 6px;padding-left:1.3em}.how li{margin:3px 0}.how b{color:var(--ink);font-weight:600}
 .links a{margin-right:12px;white-space:nowrap}
 ol.steps{padding-left:1.3em;max-width:72ch}ol.steps li{margin:8px 0}
 .srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
@@ -158,17 +158,16 @@ footer{color:var(--dim);font-size:13px;margin-top:28px;max-width:85ch}
     <p class="lead">Anyone can help. You need a free GitHub account to send data. Every number needs a link to where it came from.</p>
     <ol class="steps">
       <li><b>Pick a gap</b> in the Missing data list above. Each one says the country, what's missing, and which years.</li>
-      <li><b>Find the numbers.</b> Best sources are below. "Arriving" means people born in another country living there. "Leaving" means people born there living in other countries. Use head counts (stock), not yearly arrivals.</li>
+      <li><b>Open "How to get it"</b> under that gap. It names the exact database, what to pick in each box, and which years. "Arriving" means people born in another country living there. "Leaving" means people born there living in other countries. Sources call these totals "migrant stock" or "foreign-born population", not yearly arrivals.</li>
       <li><b>Tap "Send data"</b> next to the gap. A form opens on GitHub. Paste your numbers one per line as <code>year, people</code> (example: <code>1970, 191000</code>), paste the source link, and submit. You can also drag a spreadsheet or CSV into the form. A blank template is in <a href="data/TEMPLATE.csv">data/TEMPLATE.csv</a>.</li>
       <li><b>We check it and add it.</b> Once it's in, the map uses your numbers for that country and credits you.</li>
     </ol>
     <div class="srcs">
-      <a href="https://datacatalog.worldbank.org/search/dataset/0039577" target="_blank" rel="noopener"><b>World Bank · Global Bilateral Migration</b><span>Every country pair, 1960, 1970, 1980, 1990, 2000. Best source for the 1960–1989 gaps.</span></a>
-      <a href="https://www.un.org/development/desa/pd/content/international-migrant-stock" target="_blank" rel="noopener"><b>UN DESA · International Migrant Stock 2024</b><span>What this map already uses for 1990–2024.</span></a>
-      <a href="https://unstats.un.org/home/nso_sites/" target="_blank" rel="noopener"><b>National statistics offices</b><span>UN list of every country's census office. Newest years (2025–2026) and old censuses.</span></a>
-      <a href="https://international.ipums.org/international/" target="_blank" rel="noopener"><b>IPUMS International</b><span>Old census records from 100+ countries, free with sign-up.</span></a>
+      <a href="https://databank.worldbank.org/source/global-bilateral-migration/preview/on" target="_blank" rel="noopener"><b>World Bank DataBank: Global Bilateral Migration</b><span>Every pair of countries for 1960, 1970, 1980, 1990 and 2000. This is the one for the 1960–1989 gaps.</span></a>
+      <a href="https://www.un.org/development/desa/pd/content/international-migrant-stock" target="_blank" rel="noopener"><b>UN DESA: International Migrant Stock 2024</b><span>Already on the map for 1990–2024. Nothing to send from here.</span></a>
+      <a href="https://unstats.un.org/home/nso_sites/" target="_blank" rel="noopener"><b>UN list of national statistics offices</b><span>The page is headed "Partners". Some links on it are old; search the office's name if one doesn't open.</span></a>
     </div>
-    <p class="note">Data people should know about: the UN counts are "stock" (everyone living there who was born abroad), estimated every five years. Between data years the map draws a straight line and marks the number with ≈.</p>
+    <p class="note">The World Bank only has every tenth year and the UN every fifth. Between those years the map draws a straight line and marks the number with ≈. Gaps marked "Not published yet" can't be filled until the numbers come out.</p>
   </section>
 
   <footer id="credits"></footer>
@@ -242,14 +241,39 @@ function start(GEO, UN, FILES) {
       if (UN[unKey][id]) for (let y = 1990; y <= 2024; y++) has.add(y);
       if (con) for (let y = Math.ceil(con[0][0]); y <= Math.floor(con[con.length-1][0]); y++) has.add(y);
       const miss = []; for (let y = START; y <= END; y++) if (!has.has(y)) miss.push(y);
-      for (const r of ranges(miss)) g.push({key, label, range: rtxt(r), n: r[1]-r[0]+1});
+      const parts = []; let cur = [];
+      for (const y of miss) { if (cur.length && (y === 2025 || y === 2026 || y === 1990)) { parts.push(cur); cur = []; } cur.push(y); }
+      if (cur.length) parts.push(cur);
+      for (const part of parts) for (const r of ranges(part)) g.push({key, label, range: rtxt(r), a: r[0], b: r[1], n: r[1]-r[0]+1, later: r[0] >= 2026});
     }
     const early = PAIRS.some(p => (p.o === id || p.d === id) && p.s.length && p.s[0][0] < 1990);
-    if (!early) g.push({key: 'corridors', label: 'Where people came from and went (country by country)', range: '1960–1989', n: 30});
+    if (!early) g.push({key: 'corridors', label: 'Where people came from and went (country by country)', range: '1960–1989', a: 1960, b: 1989, n: 30});
     return g;
   }
   const issueURL = (id, gap) => `https://github.com/${REPO}/issues/new?` + new URLSearchParams({template: 'data-submission.yml', title: `Data: ${NAME[id]} — ${gap ? gap.key + ' ' + gap.range : ''}`, country: NAME[id], iso3: C[id].iso3 || '', years: gap ? gap.range : ''}).toString();
-  const owid = id => C[id].iso3 ? `https://ourworldindata.org/grapher/migrant-stock-total?tab=chart&country=${C[id].iso3}` : null;
+  const WB = 'https://databank.worldbank.org/source/global-bilateral-migration/preview/on';
+  const NSO = 'https://unstats.un.org/home/nso_sites/';
+  function howTo(id, x) {
+    const n = NAME[id], over = CON[id] && CON[id].f.howto && CON[id].f.howto[x.key + ' ' + x.range];
+    if (over) return over;
+    if (x.later) return {status: 'Not published yet', steps: [`Nobody has published ${x.range} numbers yet. Skip this one for now.`], links: []};
+    if (x.a >= 2025) return {steps: [
+      `The UN hasn't published anything after 2024 yet.`,
+      `Check ${n}'s own statistics office for a ${x.range} count of ${x.key === 'leaving' ? `people born in ${n} living in other countries` : `people living in ${n} who were born in another country (often called "foreign-born" or "born abroad")`}. Many countries haven't released ${x.range} yet.`,
+      `If you find it, send the number with the link to the exact table.`],
+      links: [[NSO, 'UN list of national statistics offices (page heading: "Partners")']]};
+    const pick = x.key === 'arriving' ? [`<b>Country Origin</b>: select all countries`, `<b>Country Dest</b>: ${esc(n)}`]
+               : x.key === 'leaving' ? [`<b>Country Origin</b>: ${esc(n)}`, `<b>Country Dest</b>: select all countries`]
+               : [`<b>Country Origin</b>: ${esc(n)} (for people who left), or select all (for people who came)`, `<b>Country Dest</b>: select all, or ${esc(n)}`];
+    return {steps: [
+      `Open the World Bank DataBank database called <b>Global Bilateral Migration</b> (link below).`,
+      ...pick,
+      `<b>Migration by Gender</b>: Total`,
+      `<b>Year</b>: 1960, 1970 and 1980 (it only has every 10 years; the map fills the years between)`,
+      `Click <b>Download options</b>, then <b>CSV</b> or <b>Excel</b>.`,
+      x.key === 'corridors' ? `Send the file as it is: one row per pair of countries.` : `The file has one row per country. Add them up, or just send the file and we'll total it.`],
+      links: [[WB, 'World Bank DataBank: Global Bilateral Migration (1960–2000)']], html: true};
+  }
 
   // ---- state ----
   let year = 1990, sel = null, playing = false, vb = [0,0,GEO.W,GEO.H], last = 0, raf = 0, lastPanel = '';
@@ -344,7 +368,7 @@ function start(GEO, UN, FILES) {
       if (ins.length) h += `<h3 class="cin">Came from</h3>` + ins.map(([p, m]) => bar(NAME[p.o], m, ins[0][1], '#f5a623', p.o)).join('');
       if (outs.length) h += `<h3 class="cout">Went to</h3>` + outs.map(([p, m]) => bar(NAME[p.d], m, outs[0][1], '#5fd0d6', p.d)).join('');
       if (con) { for (const n of con.f.notes || []) h += `<div class="warn">${esc(n)}</div>`; for (const n of con.f.facts || []) h += `<p class="note">${esc(n)}</p>`; }
-      const g = gaps(sel), now = g.find(x => { const [a,b] = x.range.split('–').map(Number); return yr >= a && yr <= (b || a); });
+      const g = gaps(sel).filter(x => !x.later), now = g.find(x => { const [a,b] = x.range.split('–').map(Number); return yr >= a && yr <= (b || a); });
       h += `<p class="gap">${g.length ? `${g.length} gap${g.length > 1 ? 's' : ''} in this country's data${now ? ' — including ' + yr : ''}. ` : 'No known gaps. '}<a href="#m-${sel}" data-goto="${sel}">See what's missing</a> · <a href="${esc(issueURL(sel, now))}" target="_blank" rel="noopener">Send data</a></p>`;
       h += `<p class="note">Sources: ${con ? esc(con.f.credit) + '; ' : ''}UN International Migrant Stock 2024.</p>`;
     }
@@ -428,16 +452,18 @@ function start(GEO, UN, FILES) {
   // ---- missing-data list ----
   const size = id => (UN.arriving[id] ? UN.arriving[id][7] : 0) + (UN.leaving[id] ? UN.leaving[id][7] : 0);
   const ALL = Object.keys(C).filter(id => NAME[id]).sort((a,b) => size(b) - size(a)).map(id => ({id, g: gaps(id)}));
-  const totalGaps = ALL.reduce((s, c) => s + c.g.length, 0), totalYears = ALL.reduce((s, c) => s + c.g.filter(x => x.key !== 'corridors').reduce((t, x) => t + x.n, 0), 0);
-  $('sums').innerHTML = `<div><b>${ALL.length}</b>countries</div><div><b>${totalGaps.toLocaleString()}</b>gaps to fill</div><div><b>${Object.keys(CON).length}</b>countries with added data</div><div><b>${totalYears.toLocaleString()}</b>missing country-years</div>`;
+  const totalGaps = ALL.reduce((s, c) => s + c.g.filter(x => !x.later).length, 0), totalYears = ALL.reduce((s, c) => s + c.g.filter(x => x.key !== 'corridors').reduce((t, x) => t + x.n, 0), 0);
+  $('sums').innerHTML = `<div><b>${ALL.length}</b>countries</div><div><b>${totalGaps.toLocaleString()}</b>gaps you can fill now</div><div><b>${Object.keys(CON).length}</b>countries with added data</div><div><b>${totalYears.toLocaleString()}</b>missing country-years</div>`;
   let showAll = false;
   function renderMissing() {
     const q = $('mfind').value.trim().toLowerCase();
     const list = ALL.filter(c => !q || NAME[c.id].toLowerCase().includes(q));
     const shown = q || showAll ? list : list.slice(0, 30);
-    $('mlist').innerHTML = shown.map(({id, g}) => `<details class="c" id="m-${id}"><summary><span>${esc(NAME[id])}</span><small>${g.length ? g.length + ' gap' + (g.length > 1 ? 's' : '') : 'complete'}</small></summary><div class="cbody">` +
-      g.map(x => `<div class="miss"><div class="what"><b>${esc(x.label)}</b><em>${esc(x.range)}</em></div><a class="chip go" href="${esc(issueURL(id, x))}" target="_blank" rel="noopener">Send data</a></div>`).join('') +
-      `<div class="links">Where to look: <a href="https://datacatalog.worldbank.org/search/dataset/0039577" target="_blank" rel="noopener">World Bank 1960–2000</a> ${owid(id) ? `<a href="${esc(owid(id))}" target="_blank" rel="noopener">${esc(NAME[id])} on Our World in Data</a> ` : ''}<a href="https://unstats.un.org/home/nso_sites/" target="_blank" rel="noopener">${esc(NAME[id])}'s census office</a></div></div></details>`).join('');
+    $('mlist').innerHTML = shown.map(({id, g}) => `<details class="c" id="m-${id}"><summary><span>${esc(NAME[id])}</span><small>${(k => k ? k + ' to fill' : 'nothing to fill now')(g.filter(x => !x.later).length)}</small></summary><div class="cbody">` +
+      g.map(x => { const h = howTo(id, x);
+        return `<div class="miss"><div class="what"><b>${esc(x.label)}</b><em>${esc(x.range)}${h.status ? ' · ' + esc(h.status) : ''}</em></div>${h.status ? '' : `<a class="chip go" href="${esc(issueURL(id, x))}" target="_blank" rel="noopener">Send data</a>`}
+          <details class="how"><summary>How to get it</summary><ol>${h.steps.map(t => `<li>${h.html ? t : esc(t)}</li>`).join('')}</ol>${h.links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}</details></div>`; }).join('') +
+      `</div></details>`).join('');
     $('mmore').style.display = q || showAll || list.length <= 30 ? 'none' : '';
   }
   $('mfind').addEventListener('input', renderMissing);

@@ -6,11 +6,11 @@ Thanks for helping fill in the World Migration Atlas. You don't need to code.
 
 1. Open the map and go to **Missing data**: https://thefanguys.github.io/world-migration-atlas/#missing
 2. Pick a country and a gap — for example *Mexico · People arriving · 1960–1989*.
-3. Find the numbers. Good places to look:
-   - **World Bank Global Bilateral Migration** — every country pair for 1960, 1970, 1980, 1990 and 2000: https://datacatalog.worldbank.org/search/dataset/0039577
-   - **UN DESA International Migrant Stock 2024** (what the map already uses for 1990–2024): https://www.un.org/development/desa/pd/content/international-migrant-stock
-   - **The country's own census office** — list of every one: https://unstats.un.org/home/nso_sites/
-   - **IPUMS International** (old census records, free sign-up): https://international.ipums.org/international/
+3. Tap **How to get it** under that gap. It names the exact database, what to pick in each box, and which years. The main sources:
+   - **World Bank DataBank: Global Bilateral Migration**, every pair of countries for 1960, 1970, 1980, 1990 and 2000. Use it for the 1960–1989 gaps: https://databank.worldbank.org/source/global-bilateral-migration/preview/on
+     Pick **Country Origin**, **Country Dest**, **Migration by Gender** (Total) and **Year**, then **Download options** → CSV or Excel.
+   - **The country's own statistics office**, for 2025. The UN's list is at https://unstats.un.org/home/nso_sites/ (the page is headed "Partners"; some links on it are old).
+   - Gaps marked **Not published yet** can't be filled until the numbers come out.
 4. Tap **Send data** next to the gap. A form opens here on GitHub with the country already filled in. Paste the numbers as `year, people`, paste your source link, and submit.
 5. A maintainer checks it and adds it. The map then uses your numbers and credits you.
 

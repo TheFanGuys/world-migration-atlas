@@ -93,5 +93,46 @@
  "facts": [
   "Green cards FY1960–2024: 49.4M",
   "Refugees resettled 1975–2024: 3.65M"
- ]
+ ],
+ "howto": {
+  "arriving 2025": {
+   "html": true,
+   "steps": [
+    "Open the Census Bureau table <b>B05002: Place of Birth by Nativity and Citizenship Status</b> (link below).",
+    "Make sure it says <b>2025</b> and <b>ACS 1-Year Estimates</b>, for the <b>United States</b>.",
+    "Read the <b>Foreign-born</b> row, <b>Estimate</b> column. That one number is what's missing.",
+    "If the link doesn't open the table, go to data.census.gov and search <b>B05002</b>."
+   ],
+   "links": [
+    [
+     "https://data.census.gov/table/ACSDT1Y2025.B05002?g=010XX00US",
+     "data.census.gov: B05002, 2025 ACS 1-Year, United States"
+    ]
+   ]
+  },
+  "leaving 2025": {
+   "status": "Not published yet",
+   "steps": [
+    "The U.S. government doesn't count Americans living in other countries. The UN's next International Migrant Stock update is the likely source. Skip this one for now."
+   ],
+   "links": []
+  },
+  "leaving 1960–1989": {
+   "html": true,
+   "steps": [
+    "There's no official U.S. count of Americans living abroad, so use the World Bank database (link below).",
+    "<b>Country Origin</b>: United States",
+    "<b>Country Dest</b>: select all countries",
+    "<b>Migration by Gender</b>: Total",
+    "<b>Year</b>: 1960, 1970 and 1980 (it only has every 10 years; the map fills the years between)",
+    "Click <b>Download options</b>, then <b>CSV</b> or <b>Excel</b>. Add up the rows, or just send the file and we'll total it."
+   ],
+   "links": [
+    [
+     "https://databank.worldbank.org/source/global-bilateral-migration/preview/on",
+     "World Bank DataBank: Global Bilateral Migration (1960–2000)"
+    ]
+   ]
+  }
+ }
 }
