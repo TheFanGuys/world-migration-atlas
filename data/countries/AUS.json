@@ -183,8 +183,7 @@
      568400
     ]
    ],
-   "fallback": "net",
-   "note": "Before 2015 the planes follow net overseas migration, as in the video."
+   "note": "Gross arrivals are only shown where this series has a source point; net overseas migration is not substituted for arrivals. Before 2015 the planes follow net overseas migration, as in the video."
   },
   {
    "key": "net",
@@ -902,7 +901,7 @@
   {
    "key": "removed",
    "label": "Removed",
-   "kind": "plane-out",
+   "kind": "panel",
    "color": "#ff5a5a",
    "points": [
     [
@@ -925,7 +924,8 @@
      2025,
      6646
     ]
-   ]
+   ],
+   "note": "Not animated: destinations or admission outcomes are not documented for this series."
   }
  ],
  "flows_year": "financial year to June (boats: calendar year)",

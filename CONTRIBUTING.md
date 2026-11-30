@@ -49,3 +49,9 @@ Each country with added data has a file in `data/countries/`, named by its 3-let
 - Add the 3-letter code to `data/countries/index.json`, then open a pull request.
 
 Where a country file has numbers, the map uses them instead of the UN figures for those years.
+
+## How submissions are reviewed
+
+A maintainer checks the original source URL and table, exact metric, geographic coverage, units, year basis, and whether the year is complete. They compare a sample of values with the downloadable original, check for duplicates and overlap, and note conflicts before changing the map. An issue may stay open if an original table, definition, or licensing term cannot be established. A video or news article alone is insufficient to verify a new annual series. An accepted change cites its source and calculation in `DATA.md` and a machine-readable source record when available. Corrections are welcome through a new issue referencing the old one. There is no guaranteed review time.
+
+GitHub issues are public. Your GitHub handle and anything you type or upload may be visible to everyone. Do not submit personal information or private records. The optional credit field controls attribution in the app; leaving it blank avoids an extra name in the app but does not hide the public GitHub issue. Contributions to code are offered under MIT; submitted data retains the source's rights and must be reusable on this site.

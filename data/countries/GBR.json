@@ -1152,7 +1152,7 @@
   {
    "key": "removed",
    "label": "Removed",
-   "kind": "plane-out",
+   "kind": "panel",
    "color": "#ff5a5a",
    "points": [
     [
@@ -1248,7 +1248,7 @@
      9464
     ]
    ],
-   "note": "Enforced returns."
+   "note": "Enforced returns. Not animated: destinations or admission outcomes are not documented for this series."
   }
  ],
  "flows_year": "calendar year",
