@@ -170,8 +170,9 @@ body.cv{overflow:hidden}
 
   <section class="band" id="missing">
     <h2>Missing data</h2>
-    <p class="lead">Every gap on the map, country by country. Pick one, find the numbers using the links, and send them in. Biggest countries first.</p>
+    <p class="lead">Gaps you can fill today, country by country, biggest countries first. Pick one, open "How to get it", and send the numbers in.</p>
     <div class="sums" id="sums"></div>
+    <p class="note" id="mnote" style="margin:-4px 0 14px"></p>
     <div class="filters">
       <input id="mfind" class="search" placeholder="Filter countries…" aria-label="Filter the missing-data list" autocomplete="off">
     </div>
@@ -305,11 +306,11 @@ function start(GEO, UN, FILES, WB, POP) {
       const parts = []; let cur = [];
       for (const y of miss) { if (cur.length && (y === 2025 || y === 2026 || y === 1990)) { parts.push(cur); cur = []; } cur.push(y); }
       if (cur.length) parts.push(cur);
-      for (const part of parts) for (const r of ranges(part)) g.push({key, label, range: rtxt(r), a: r[0], b: r[1], n: r[1]-r[0]+1, later: r[0] >= 2026});
+      for (const part of parts) for (const r of ranges(part)) g.push({key, label, range: rtxt(r), a: r[0], b: r[1], n: r[1]-r[0]+1, later: r[0] >= 2025});
     }
     const early = PAIRS.some(p => (p.o === id || p.d === id) && p.s.length && p.s[0][0] < 1990);
     if (!(CON[id] && CON[id].f.flows)) g.push({key: 'flows', label: 'Yearly arrivals, boats, border crossings and removals', range: '1960–2026', a: 1960, b: 2026, n: 0});
-    if (!early) g.push({key: 'corridors', label: 'Where people came from and went (country by country)', range: '1960–1989', a: 1960, b: 1989, n: 30});
+    if (!early && !WBIN[id] && !WBOUT[id]) g.push({key: 'corridors', label: 'Where people came from and went (country by country)', range: '1960–1989', a: 1960, b: 1989, n: 30});
     return g;
   }
   const issueURL = (id, gap) => `https://github.com/${REPO}/issues/new?` + new URLSearchParams({template: 'data-submission.yml', title: `Data: ${NAME[id]} — ${gap ? gap.key + ' ' + gap.range : ''}`, country: NAME[id], iso3: C[id].iso3 || '', years: gap ? gap.range : ''}).toString();
@@ -579,9 +580,12 @@ function start(GEO, UN, FILES, WB, POP) {
 
   // ---- missing-data list ----
   const size = id => (UN.arriving[id] ? UN.arriving[id][7] : 0) + (UN.leaving[id] ? UN.leaving[id][7] : 0);
-  const ALL = Object.keys(C).filter(id => NAME[id]).sort((a,b) => size(b) - size(a)).map(id => ({id, g: gaps(id)}));
-  const totalGaps = ALL.reduce((s, c) => s + c.g.filter(x => !x.later).length, 0), totalYears = ALL.reduce((s, c) => s + c.g.filter(x => x.key !== 'corridors').reduce((t, x) => t + x.n, 0), 0);
-  $('sums').innerHTML = `<div><b>${ALL.length}</b>countries</div><div><b>${totalGaps.toLocaleString()}</b>gaps you can fill now</div><div><b>${Object.keys(CON).length}</b>countries with added data</div><div><b>${totalYears.toLocaleString()}</b>missing country-years</div>`;
+  const EVERY = Object.keys(C).filter(id => NAME[id]).sort((a,b) => size(b) - size(a)).map(id => ({id, g: gaps(id).filter(x => !x.later)}));
+  const ALL = EVERY.filter(c => c.g.length), done = EVERY.length - ALL.length;
+  const totalGaps = ALL.reduce((s, c) => s + c.g.length, 0);
+  const onlyFlows = ALL.filter(c => c.g.every(x => x.key === 'flows')).length;
+  $('sums').innerHTML = `<div><b>${totalGaps.toLocaleString()}</b>gaps to fill</div><div><b>${ALL.length}</b>countries with gaps</div><div><b>${done}</b>countries complete</div>`;
+  $('mnote').textContent = `${onlyFlows} of these countries are only missing yearly arrivals, boats, border crossings and removals. 2025 and 2026 aren't listed: the UN and most countries haven't published them yet.`;
   let showAll = false;
   function renderMissing() {
     const q = $('mfind').value.trim().toLowerCase();
@@ -589,7 +593,7 @@ function start(GEO, UN, FILES, WB, POP) {
     let shown = q || showAll ? list : list.slice(0, 30);
     const keep = store.open && store.open.split('|')[0];
     if (keep && !shown.some(c => c.id === keep)) { const c = list.find(c => c.id === keep); if (c) shown = [c, ...shown]; }
-    $('mlist').innerHTML = shown.map(({id, g}) => `<details class="c" id="m-${id}"${store.open && store.open.startsWith(id + '|') ? ' open' : ''}><summary><span>${esc(NAME[id])}</span><small>${(k => k ? k + ' to fill' : 'nothing to fill now')(g.filter(x => !x.later).length)}</small></summary><div class="cbody">` +
+    $('mlist').innerHTML = shown.map(({id, g}) => `<details class="c" id="m-${id}"${store.open && store.open.startsWith(id + '|') ? ' open' : ''}><summary><span>${esc(NAME[id])}</span><small>${g.length} to fill</small></summary><div class="cbody">` +
       g.map(x => { const h = howTo(id, x);
         return `<div class="miss"><div class="what"><b>${esc(x.label)}</b><em>${esc(x.range)}${h.status ? ' · ' + esc(h.status) : ''}</em></div>${h.status ? '' : `<a class="chip go" href="${esc(issueURL(id, x))}" target="_blank" rel="noopener">Send data</a>`}
           <details class="how" data-g="${esc(gk(id, x))}"${store.open === gk(id, x) ? ' open' : ''}><summary>How to get it</summary><ol>${h.steps.map((t, i) => { const k = gk(id, x) + '|' + i;
