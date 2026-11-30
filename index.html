@@ -28,7 +28,7 @@ h1{margin:0;font-size:clamp(15px,2vw,18px);font-weight:600;color:var(--out)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:12px}
 @media(min-width:960px){.grid{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
 .mapbox{background:#091222;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-#map{display:block;width:100%;aspect-ratio:1000/470;touch-action:pan-y;cursor:grab}#map.dragging{cursor:grabbing}.mapwrap{position:relative}.zoombtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.zoombtns button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#11203ae6;font-size:20px;font-weight:700;line-height:1}.zoombtns button#zhome{font-size:13px}
+#map{display:block;width:100%;aspect-ratio:1000/470;touch-action:pan-y;cursor:grab}#map.dragging{cursor:grabbing}.mapwrap{position:relative}.zoombtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.zoombtns button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#11203ae6;font-size:20px;font-weight:700;line-height:1}.zoombtns button#zhome{font-size:13px}@media(max-width:600px){.zoombtns{right:6px;top:6px;gap:4px}.zoombtns button{width:30px;height:30px;font-size:16px;border-radius:8px}.zoombtns button#zhome{font-size:9px}}
 .land{fill:var(--land);stroke:var(--edge);stroke-width:.4;vector-effect:non-scaling-stroke;cursor:pointer}
 .land.sel{stroke:#fff;stroke-width:1.5}
 .arc,.flow{fill:none;stroke-linecap:round;pointer-events:none}
@@ -37,6 +37,7 @@ h1{margin:0;font-size:clamp(15px,2vw,18px);font-weight:600;color:var(--out)}
 @media(prefers-reduced-motion:reduce){.flow{animation:none}}
 .lbl{fill:#fff;font-weight:700;paint-order:stroke;stroke:#091222;stroke-linejoin:round;pointer-events:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px 0;font-size:13px;color:var(--dim)}
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex-basis:100%;max-width:max-content;margin-bottom:4px}.mode{border:0;background:none;color:var(--dim);font-size:13px;font-weight:600;padding:8px 12px;min-height:36px}.mode[aria-pressed=true]{background:var(--out);color:#06202a}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
 #banner{color:var(--warn);display:none;flex-basis:100%}
 .bar{display:flex;align-items:center;gap:10px;padding:8px 12px 10px}
@@ -152,7 +153,7 @@ body.cv{overflow:hidden}
     <div>
       <div class="mapbox">
         <div class="mapwrap"><svg id="map" viewBox="0 0 1000 470" role="img" aria-label="World map of migration. Pinch or scroll to zoom, drag to move."></svg><div class="zoombtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Whole world">World</button></div></div>
-        <div class="legend"><span><i style="background:#f5a623"></i>More arriving</span><span><i style="background:#5fd0d6"></i>More leaving</span><span>Streams run origin → destination</span><span id="banner"></span></div>
+        <div class="legend"><span class="modes" role="group" aria-label="Colour the map by"><button class="mode" data-mode="count">Number of people</button><button class="mode" data-mode="share">% of population</button></span><span><i style="background:#f5a623"></i><span id="lgin">More arriving</span></span><span><i style="background:#5fd0d6"></i><span id="lgout">More leaving</span></span><span>Streams run origin → destination</span><span id="banner"></span></div>
         <div class="bar">
           <button id="play" class="round" aria-label="Play">▶</button>
           <span class="ends">1960</span>
@@ -231,11 +232,11 @@ const val = (s, y, lead = 0) => {
 };
 const exact = (s, y) => !!s && s.some(p => Math.abs(p[0]-y) < .13);
 
-Promise.all([getJSON('data/map.json'), getJSON('data/un-2024.json'), getJSON('data/countries/index.json'), getJSON('data/wb-1960-2000.json').catch(() => null)])
-  .then(([GEO, UN, list, WB]) => Promise.all(list.map(k => getJSON('data/countries/' + k + '.json'))).then(files => start(GEO, UN, files, WB)))
+Promise.all([getJSON('data/map.json'), getJSON('data/un-2024.json'), getJSON('data/countries/index.json'), getJSON('data/wb-1960-2000.json').catch(() => null), getJSON('data/population-1960-1985.json').catch(() => null)])
+  .then(([GEO, UN, list, WB, POP]) => Promise.all(list.map(k => getJSON('data/countries/' + k + '.json'))).then(files => start(GEO, UN, files, WB, POP)))
   .catch(e => { $('panel').innerHTML = '<p class="warn">Could not load the data files. If you opened this file straight from your phone or computer, open it from the website instead.</p>'; console.error(e); });
 
-function start(GEO, UN, FILES, WB) {
+function start(GEO, UN, FILES, WB, POP) {
   const C = UN.countries, NAME = {}, BY3 = {};
   for (const id in C) { NAME[id] = C[id].name; if (C[id].iso3) BY3[C[id].iso3] = id; }
   const ser = a => UN.years.map((y,i) => [y, a[i]/1000]);
@@ -282,10 +283,12 @@ function start(GEO, UN, FILES, WB) {
     const s = ser(UN.leaving[id]); return {m: val(s, y), src: 'UN', est: !exact(s, y)};
   }
 
+  const EPOP = {};
+  if (POP) for (const id in POP.population) { const pts = POP.population[id].map(([y, v]) => [y, v/1000]); if (UN.population && UN.population[id]) pts.push([1990, UN.population[id][0]/1000]); EPOP[id] = pts; }
   function popOf(id, y) {
     const c = CON[id], cp = c && c.f.population && toM(c.f.population.points);
-    if (y < 1990) return cp ? val(cp, y) : null;
-    return UN.population && UN.population[id] ? val(ser(UN.population[id]).map(([yy, v]) => [yy, v]), y) : (cp ? val(cp, y) : null);
+    if (y < 1990) return cp && val(cp, y) != null ? val(cp, y) : EPOP[id] ? val(EPOP[id], y) : null;
+    return UN.population && UN.population[id] ? val(ser(UN.population[id]), y) : (cp ? val(cp, y) : null);
   }
 
   // ---- missing data, worked out from what's loaded ----
@@ -357,9 +360,15 @@ function start(GEO, UN, FILES, WB) {
   }
   const live = PAIRS.filter(p => p.base);
 
+  let MODE = 'count'; try { MODE = localStorage.getItem('atlas.mode') || 'count'; } catch (e) {}
   function tint(id) {
     const i = inOf(id, year).m, o = outOf(id, year).m;
     if (i == null && o == null) return null;
+    if (MODE === 'share') {
+      const P = popOf(id, year); if (!P) return null;
+      const sh = ((i || 0) - (o || 0)) / P, t = Math.min(1, Math.sqrt(Math.abs(sh) / .45));
+      return sh >= 0 ? `rgba(245,166,35,${(.1 + t*.8).toFixed(3)})` : `rgba(95,208,214,${(.1 + t*.75).toFixed(3)})`;
+    }
     const net = (i || 0) - (o || 0), t = Math.min(1, Math.log10(1 + Math.abs(net)*20) / Math.log10(1001));
     return net >= 0 ? `rgba(245,166,35,${(.12 + t*.7).toFixed(3)})` : `rgba(95,208,214,${(.12 + t*.65).toFixed(3)})`;
   }
@@ -410,12 +419,16 @@ function start(GEO, UN, FILES, WB) {
     const yr = Math.floor(year); let h = '';
     if (!sel) {
       const top = rows.slice(0, 8);
-      const ins = Object.keys(C).map(id => [id, inOf(id, year).m]).filter(x => x[1] != null).sort((a,b) => b[1]-a[1]).slice(0, 6);
-      const outs = Object.keys(C).map(id => [id, outOf(id, year).m]).filter(x => x[1] != null).sort((a,b) => b[1]-a[1]).slice(0, 6);
+      const share = MODE === 'share', big = id => (popOf(id, year) || 0) >= 1;   // share lists: countries of 1M+ people
+      const metric = (f, id) => { const m = f(id, year).m; if (m == null) return null; if (!share) return m; const P = popOf(id, year); return P && big(id) ? m / P : null; };
+      const ins = Object.keys(C).map(id => [id, metric(inOf, id)]).filter(x => x[1] != null).sort((a,b) => b[1]-a[1]).slice(0, 6);
+      const outs = Object.keys(C).map(id => [id, metric(outOf, id)]).filter(x => x[1] != null).sort((a,b) => b[1]-a[1]).slice(0, 6);
+      const pbar = (name, v, mx, col, k) => share ? `<button class="row" data-id="${k}"><span class="n">${esc(name)}</span><span class="track"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i></span><span class="v">${(v*100).toFixed(v < .1 ? 1 : 0)}%</span></button>` : bar(name, v, mx, col, k);
       h = `<div class="kicker">The whole world · ${yr}</div><h2>${top.length ? 'Biggest moves' : 'Countries with data'}</h2>` +
         top.map(([p, m]) => `<button class="row wide" data-id="${p.o}"><span class="n">${esc(NAME[p.o])} → ${esc(NAME[p.d])}</span><span class="v">${fmt(m)}</span></button>`).join('') +
-        (ins.length ? `<h3 class="cin">Most people arriving</h3>` + ins.map(([id, m]) => bar(NAME[id], m, ins[0][1], '#f5a623', id)).join('') : '') +
-        (outs.length ? `<h3 class="cout">Most people leaving</h3>` + outs.map(([id, m]) => bar(NAME[id], m, outs[0][1], '#5fd0d6', id)).join('') : '') +
+        (ins.length ? `<h3 class="cin">${share ? 'Biggest share born abroad' : 'Most people arriving'}</h3>` + ins.map(([id, m]) => pbar(NAME[id], m, ins[0][1], '#f5a623', id)).join('') : '') +
+        (outs.length ? `<h3 class="cout">${share ? 'Biggest share living abroad' : 'Most people leaving'}</h3>` + outs.map(([id, m]) => pbar(NAME[id], m, outs[0][1], '#5fd0d6', id)).join('') : '') +
+        (share ? `<p class="note">Share lists only include countries of 1 million people or more. "Living abroad" is compared with the population at home.</p>` : '') +
         `<p class="note">Numbers are people living in a country they weren't born in, not moves per year. Tap any country or row. <a href="#missing">See what's missing →</a></p>`;
     } else {
       const I = inOf(sel, year), O = outOf(sel, year), con = CON[sel];
@@ -425,10 +438,10 @@ function start(GEO, UN, FILES, WB) {
            <h2>${esc(NAME[sel])}</h2>`;
       if (I.m == null && O.m == null) h += `<p class="note">No numbers for ${NAME[sel] ? esc(NAME[sel]) : 'this country'} in ${yr} yet.</p>`;
       else {
-        const net = (I.m || 0) - (O.m || 0);
+        const net = (I.m || 0) - (O.m || 0), P0 = popOf(sel, year);
         h += `<div class="two">
-          <div class="stat"><div class="l">Born abroad, living here${tag(I.src)}</div><div class="v cin">${I.m != null ? (I.est ? '≈' : '') + fmt(I.m) : '—'}</div></div>
-          <div class="stat"><div class="l">Born here, living abroad${tag(O.src)}</div><div class="v cout">${O.m != null ? (O.est ? '≈' : '') + fmt(O.m) : '—'}</div></div></div>
+          <div class="stat"><div class="l">Born abroad, living here${tag(I.src)}</div><div class="v cin">${I.m != null ? (I.est ? '≈' : '') + fmt(I.m) : '—'}</div>${I.m != null && P0 ? `<div class="l">${(I.m/P0*100).toFixed(1)}% of population</div>` : ''}</div>
+          <div class="stat"><div class="l">Born here, living abroad${tag(O.src)}</div><div class="v cout">${O.m != null ? (O.est ? '≈' : '') + fmt(O.m) : '—'}</div>${O.m != null && P0 ? `<div class="l">like ${(O.m/P0*100).toFixed(1)}% of the population</div>` : ''}</div></div>
           ${I.m != null && O.m != null ? `<span class="net" style="background:${net >= 0 ? '#3a2a0a' : '#0d3236'};color:${net >= 0 ? '#f5a623' : '#5fd0d6'}">${net >= 0 ? 'More arriving' : 'More leaving'} · ${fmt(Math.abs(net))} difference</span>` : ''}`;
       }
       h += `<div class="fig"><svg aria-hidden="true"></svg></div>`;
@@ -836,6 +849,15 @@ function start(GEO, UN, FILES, WB) {
   const fromHash = () => { const m = location.hash.match(/^#country-([A-Za-z0-9]+)$/); if (m) { const id = BY3[m[1].toUpperCase()] || (NAME[m[1]] ? m[1] : null); if (id) openCountry(id); } };
   window.addEventListener('hashchange', fromHash);
 
+  function setMode(m) {
+    MODE = m === 'share' ? 'share' : 'count'; try { localStorage.setItem('atlas.mode', MODE); } catch (e) {}
+    document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === MODE)));
+    $('lgin').textContent = MODE === 'share' ? 'More arriving, as % of population' : 'More arriving';
+    $('lgout').textContent = MODE === 'share' ? 'More leaving, as % of population' : 'More leaving';
+    lastPanel = ''; draw();
+  }
+  document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  setMode(MODE);
   select(null);
   fromHash();
 }
