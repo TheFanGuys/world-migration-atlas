@@ -1506,5 +1506,92 @@
   }
  ],
  "flows_year": "U.S. fiscal year (Oct–Sep)",
- "flows_source": "Read from the yearly \"IN & OUT\" panel of the video, frame by frame."
+ "flows_source": "Read from the yearly \"IN & OUT\" panel of the video, frame by frame.",
+ "estimates": {
+  "title": "Different counts: people living in the U.S. illegally",
+  "note": "These are estimates, and the groups disagree. They count people here illegally, who are mostly already inside the \"born abroad, living here\" number. They are not extra people on top of it. Surveys miss some people; each group adjusts for that differently.",
+  "items": [
+   {
+    "group": "FAIR (Federation for American Immigration Reform)",
+    "stance": "Argues for lower immigration",
+    "color": "#ff8a5b",
+    "points": [
+     [
+      2023.45,
+      16800000,
+      "June 2023"
+     ],
+     [
+      2025.2,
+      18600000,
+      "March 2025"
+     ]
+    ],
+    "method": "Census Bureau foreign-born data, adjusted up by FAIR's own estimate of how many people the Census misses.",
+    "url": "https://www.fairus.org/issue/how-many-illegal-aliens-are-united-states-2025-update"
+   },
+   {
+    "group": "Center for Immigration Studies",
+    "stance": "Describes itself as favoring low immigration",
+    "color": "#f5c451",
+    "points": [
+     [
+      2025.0,
+      15800000,
+      "January 2025"
+     ],
+     [
+      2025.55,
+      14200000,
+      "July 2025 (preliminary)"
+     ],
+     [
+      2026.55,
+      13500000,
+      "July 2026 (preliminary)"
+     ]
+    ],
+    "method": "Census Bureau monthly household survey (CPS): foreign-born minus estimated legal immigrants.",
+    "url": "https://cis.org/Report/Census-Bureau-Survey-Shows-Total-ForeignBorn-Down-29-Million"
+   },
+   {
+    "group": "Pew Research Center",
+    "stance": "Research center funded by The Pew Charitable Trusts",
+    "color": "#8fb8ff",
+    "points": [
+     [
+      2022.55,
+      11800000,
+      "July 2022 (revised)"
+     ],
+     [
+      2023.55,
+      14000000,
+      "July 2023"
+     ]
+    ],
+    "method": "American Community Survey: foreign-born minus legal immigrants from official admissions, adjusted up for people surveys miss.",
+    "url": "https://www.pewresearch.org/race-and-ethnicity/2025/08/21/u-s-unauthorized-immigrant-population-reached-a-record-14-million-in-2023/"
+   },
+   {
+    "group": "Center for Migration Studies of New York",
+    "stance": "New York think tank, described in news reports as nonpartisan",
+    "color": "#5fd0d6",
+    "points": [
+     [
+      2023.55,
+      12200000,
+      "2023"
+     ],
+     [
+      2024.55,
+      14600000,
+      "mid-2024"
+     ]
+    ],
+    "method": "American Community Survey, same basic method as Pew, with its own adjustments.",
+    "url": "https://stateline.org/2026/07/29/undocumented-immigration-population-reached-as-high-as-15-8m-report-finds/"
+   }
+  ]
+ }
 }

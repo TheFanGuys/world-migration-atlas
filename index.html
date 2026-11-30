@@ -134,6 +134,18 @@ body.cv{overflow:hidden}
 @media(max-width:760px){.cvlegend{font-size:11px;gap:4px 10px}.cvlegend .cvflowkey{margin-top:2px}.cvbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.cvpanel{align-self:stretch}}
 .io{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px 10px;margin:6px 0 4px}.io b{display:block;font-size:11px;font-weight:700}.io span{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}.io small{display:block;font-size:11px;color:var(--dim)}
 .cvflowkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:6px}.cvflowkey svg{width:16px;height:12px;vertical-align:-2px;margin-right:3px}
+.est{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.est h3{margin:0 0 4px;font-size:14px}
+.estaxis{position:relative;height:46px;margin:10px 6px 4px}
+.estaxis .ln{position:absolute;left:0;right:0;top:18px;height:2px;background:#ffffff22}
+.estaxis .dot{position:absolute;top:12px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%);border:2px solid #0b1628}
+.estaxis .tk{position:absolute;top:30px;font-size:11px;color:var(--dim);transform:translateX(-50%)}
+.erow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid #ffffff10;font-size:13px}
+.erow i{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.erow a{color:var(--ink);font-weight:600;text-decoration:none}.erow a:hover{text-decoration:underline}
+.erow small{display:block;color:var(--dim);font-size:12px;line-height:1.4}
+.erow .num{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.erow .num small{font-weight:500}
 .chip.cvopen{background:var(--in);color:#1b1200;border-color:var(--in);margin-top:12px}
 .more{margin-top:10px}
 </style>
@@ -416,6 +428,20 @@ function start(GEO, UN, FILES, WB, POP) {
 
   // ---- card / panel ----
   const bar = (name, v, mx, col, k) => `<button class="row" data-id="${k}"><span class="n">${esc(name)}</span><span class="track"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i></span><span class="v">${fmt(v)}</span></button>`;
+  // "Different counts" panel: outside estimates shown side by side, each with its source
+  function estHTML(id) {
+    const e = CON[id] && CON[id].f.estimates; if (!e) return '';
+    const latest = e.items.map(it => ({...it, last: it.points[it.points.length - 1]}));
+    const lo = 10e6, hi = 20e6, X = v => ((v - lo) / (hi - lo) * 100).toFixed(1);
+    const ticks = [10, 12, 14, 16, 18, 20].map(m => `<span class="tk" style="left:${X(m*1e6)}%">${m}M</span>`).join('');
+    const dots = latest.map(it => `<span class="dot" title="${esc(it.group)}" style="left:${X(it.last[1])}%;background:${it.color}"></span>`).join('');
+    return `<div class="est"><h3>${esc(e.title)}</h3><p class="note" style="margin:0">Latest estimate from each group:</p>
+      <div class="estaxis" aria-hidden="true"><span class="ln"></span>${ticks}${dots}</div>
+      ${latest.map(it => `<div class="erow"><i style="background:${it.color}"></i><div><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.group)} ↗</a><small style="font-style:italic">${esc(it.stance)}</small><small style="margin-top:3px">How: ${esc(it.method)}</small>
+        <small>${it.points.map(p => `${esc(p[2])}: ${fmt(p[1]/1e6)}`).join(' · ')}</small></div><div class="num">${fmt(it.last[1]/1e6)}<small>${esc(it.last[2])}</small></div></div>`).join('')}
+      <p class="note">${esc(e.note)}</p></div>`;
+  }
+
   function renderPanel(rows) {
     const yr = Math.floor(year); let h = '';
     if (!sel) {
@@ -450,6 +476,7 @@ function start(GEO, UN, FILES, WB, POP) {
       if (ins.length) h += `<h3 class="cin">Came from</h3>` + ins.map(([p, m]) => bar(NAME[p.o], m, ins[0][1], '#f5a623', p.o)).join('');
       if (outs.length) h += `<h3 class="cout">Went to</h3>` + outs.map(([p, m]) => bar(NAME[p.d], m, outs[0][1], '#5fd0d6', p.d)).join('');
       if (con) { for (const n of con.f.notes || []) h += `<div class="warn">${esc(n)}</div>`; for (const n of con.f.facts || []) h += `<p class="note">${esc(n)}</p>`; }
+      h += estHTML(sel);
       const g = gaps(sel).filter(x => !x.later), now = g.find(x => { const [a,b] = x.range.split('–').map(Number); return yr >= a && yr <= (b || a); });
       h += `<p class="gap">${g.length ? `${g.length} gap${g.length > 1 ? 's' : ''} in this country's data${now ? ' — including ' + yr : ''}. ` : 'No known gaps. '}<a href="#m-${sel}" data-goto="${sel}">See what's missing</a> · <a href="${esc(issueURL(sel, now))}" target="_blank" rel="noopener">Send data</a></p>`;
       h += `<button class="chip cvopen" data-cv="${sel}">Open country view ▸</button>`;
@@ -842,6 +869,7 @@ function start(GEO, UN, FILES, WB, POP) {
       ${O.m != null && P ? `<div class="cvnote">Like ${pct(O.m, P)} of the population at home${fo && fo[0] < yr ? ` · ${(O.m/fo[1]).toFixed(1)}× since ${fo[0]}` : ''}</div>` : ''}
       ${ins.length ? `<div class="cvk">CAME FROM</div>${rowsOf(ins, '#f5b301')}` : ''}
       ${outs.length ? `<div class="cvk">WENT TO</div>${rowsOf(outs, '#5fd0d6')}` : ''}
+      ${estHTML(id)}
       ${(CV.flows || []).filter(f => f.note).map(f => `<p class="cvnote"><b style="color:${f.color}">${esc(f.label)}:</b> ${esc(f.note)}</p>`).join('')}
       ${CON[id] && CON[id].f.flows ? '' : `<p class="cvnote" style="margin-top:12px">No yearly arrival, boat, border or removal numbers for ${esc(NAME[id])} yet. <a href="#m-${id}" data-goto2="${id}">Help add them</a>.</p>`}
       <p class="cvnote" style="margin-top:12px">Icons are placed at random inside the country, not where people actually live. ${CON[id] ? esc(CON[id].f.credit) + '; ' : ''}World Bank Global Bilateral Migration (1960–1980); UN International Migrant Stock 2024.</p>`;
