@@ -23,6 +23,7 @@ Most countries have nothing after 2024 yet, and no yearly arrival, boat, border 
 | `data/map-detail.json` | Detailed country shapes, swapped in after the page loads |
 | `data/un-2024.json` | UN migrant stock 2024 and population, in thousands |
 | `data/wb-1960-2000.json` | World Bank migrant stock 1960–2000, in people |
+| `data/us-counties.json` | U.S. county shapes and ACS 2020–2024 born-abroad shares and top countries of birth (loads only in county view) |
 | `data/population-1960-1985.json` | World Bank population 1960–1985, in thousands (for % of population) |
 | `data/countries/*.json` | Added data, one file per country |
 | `data/TEMPLATE.csv` | Blank sheet for sending numbers |

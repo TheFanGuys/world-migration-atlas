@@ -114,6 +114,10 @@ footer{color:var(--dim);font-size:13px;margin-top:28px;max-width:85ch}
 #cview{position:fixed;inset:0;z-index:50;background:#0a1730;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:40px 40px;display:flex;flex-direction:column;border-top:3px solid var(--in)}
 #cview[hidden]{display:none}
 body.cv{overflow:hidden}
+#cvmodes{flex-basis:auto;margin:0 0 0 auto}
+.ctyscale{display:flex;gap:0;margin:4px 0}.ctyscale span{flex:1;height:10px}.ctylbl{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+.cty{stroke:#0a1730;stroke-width:.3px;vector-effect:non-scaling-stroke;cursor:pointer}.cty.on{stroke:#fff;stroke-width:2px}
+#cfind{width:100%;margin:6px 0 4px}
 .cvhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px max(3vw,14px) 4px}
 .cvtitle{font-size:clamp(14px,2vw,18px);font-weight:600;color:var(--out)}
 .cvtitle b{color:var(--ink)}
@@ -131,7 +135,7 @@ body.cv{overflow:hidden}
 .cvbar{display:flex;align-items:center;gap:10px;padding:8px max(3vw,14px) 12px}
 .cvempty{fill:var(--warn);font-weight:600}
 .cvlbl{font-weight:700;paint-order:stroke;stroke:#0a1730;stroke-linejoin:round}
-@media(max-width:760px){.cvlegend{font-size:11px;gap:4px 10px}.cvlegend .cvflowkey{margin-top:2px}.cvbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.cvpanel{align-self:stretch}}
+@media(max-width:760px){.cvhead{flex-wrap:wrap}#cvmodes{order:3;margin:2px 0 0}.cvlegend{font-size:11px;gap:4px 10px}.cvlegend .cvflowkey{margin-top:2px}.cvbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.cvpanel{align-self:stretch}}
 .io{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px 10px;margin:6px 0 4px}.io b{display:block;font-size:11px;font-weight:700}.io span{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}.io small{display:block;font-size:11px;color:var(--dim)}
 .cvflowkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:6px}.cvflowkey svg{width:16px;height:12px;vertical-align:-2px;margin-right:3px}
 .est{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
@@ -213,7 +217,7 @@ body.cv{overflow:hidden}
 </div>
 
 <div id="cview" hidden role="dialog" aria-label="Country view">
-  <div class="cvhead"><div class="cvtitle" id="cvtitle"></div><button class="chip" id="cvclose">✕ Close</button></div>
+  <div class="cvhead"><div class="cvtitle" id="cvtitle"></div><span class="modes" id="cvmodes" hidden><button class="mode" data-cvm="people">People</button><button class="mode" data-cvm="counties">Counties</button></span><button class="chip" id="cvclose">✕ Close</button></div>
   <div class="cvlegend" id="cvlegend"></div>
   <div class="cvbody"><svg id="cmap" role="img" aria-label="Country map with people icons"></svg><div class="cvpanel" id="cvpanel"></div></div>
   <div class="cvbar">
@@ -646,7 +650,7 @@ function start(GEO, UN, FILES, WB, POP) {
   function openMissing(id) { $('mfind').value = NAME[id]; renderMissing(); const d = $('m-' + id); if (d) { d.open = true; d.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); } }
   renderMissing();
 
-  $('credits').innerHTML = `Data: UN DESA Population Division, <i>International Migrant Stock 2024</i> (CC BY 3.0 IGO), for 1990–2024. World Bank, <i>Global Bilateral Migration Database</i>, for 1960–1980. Added data: ` +
+  $('credits').innerHTML = `Data: UN DESA Population Division, <i>International Migrant Stock 2024</i> (CC BY 3.0 IGO), for 1990–2024. World Bank, <i>Global Bilateral Migration Database</i>, for 1960–1980. U.S. counties: Census Bureau American Community Survey 2020–2024. Added data: ` +
     Object.values(CON).map(c => esc(c.f.name) + ' — ' + esc(c.f.credit)).join('; ') + `. Open source on <a href="https://github.com/${REPO}" target="_blank" rel="noopener">GitHub</a>.`;
 
 
@@ -673,12 +677,89 @@ function start(GEO, UN, FILES, WB, POP) {
     return pts;
   }
 
+  // ---- U.S. counties: share of people born abroad (ACS 2020–2024) ----
+  CV.mode = 'people'; let CTY = null, ctySel = null;
+  const ctyReady = () => CTY ? Promise.resolve(CTY) : getJSON('data/us-counties.json').then(d => (CTY = d));
+  const STEPS = [[0, '#1f3556'], [.05, '#4a4a3a'], [.10, '#7a5c26'], [.15, '#a8701b'], [.20, '#cf8616'], [.30, '#f0a020'], [.40, '#ffc24d']];
+  const ctyCol = sh => { let c = STEPS[0][1]; for (const [t, col] of STEPS) if (sh >= t) c = col; return c; };
+  function setCvMode(m) {
+    CV.mode = m; document.querySelectorAll('[data-cvm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cvm === m)));
+    const people = m !== 'counties';
+    ['#cvgray', '#cvgold', '#cvteal', '#cvlbl'].forEach(q => { const g = cmap.querySelector(q); if (g) g.style.display = people ? '' : 'none'; });
+    if (people) { cvAnim++; const g = cmap.querySelector('#cvcty'); if (g) g.textContent = ''; buildCountry(); drawCountry(); document.querySelectorAll('[data-cvm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cvm === 'people'))); }
+    else drawCounties();
+  }
+  document.querySelectorAll('[data-cvm]').forEach(b => b.addEventListener('click', () => setCvMode(b.dataset.cvm)));
+  function drawCounties() {
+    $('cvpanel').innerHTML = '<p class="cvnote">Loading counties…</p>';
+    ctyReady().then(D => {
+      if (CV.mode !== 'counties') return;
+      const g = cmap.querySelector('#cvcty'); g.textContent = '';
+      const B = GEO.B['840'], bw = B[2]-B[0], bh = B[3]-B[1]; CV.ctyHome = [B[0]-bw*.03, B[1]-bh*.05, bw*1.06, bh*1.1];
+      cvZoom(ctySel && CV.ctyBox ? CV.ctyBox : CV.ctyHome, true);
+      ['#cvgray', '#cvgold', '#cvteal', '#cvlbl'].forEach(q => { const x = cmap.querySelector(q); if (x) x.style.display = 'none'; });
+      for (const sh of D.shapes) {
+        const c = D.counties[sh.id]; if (!c) continue;
+        const pth = el('path', {d: sh.d, class: 'cty' + (sh.id === ctySel ? ' on' : ''), fill: ctyCol(c[2] / c[1]), 'stroke-width': CV.s * .02, 'data-f': sh.id}, g);
+      }
+      const ic = c => `<span style="background:${c}"></span>`;
+      $('cvlegend').innerHTML = `<span style="flex-basis:100%">Counties colored by share of people born abroad (${esc(D.period)} average). Tap a county.</span>
+        <span style="flex:1;min-width:220px"><span class="ctyscale">${STEPS.map(x => ic(x[1])).join('')}</span><span class="ctylbl"><span>0%</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span><span>30%</span><span>40%+</span></span></span>`;
+      countyPanel();
+    }).catch(() => { $('cvpanel').innerHTML = '<p class="warn">Could not load the county data.</p>'; });
+  }
+  function countyPanel() {
+    const D = CTY, rows = Object.entries(D.counties);
+    const tot = rows.reduce((t, [, c]) => t + c[1], 0), fb = rows.reduce((t, [, c]) => t + c[2], 0), avg = fb / tot;
+    const pct = (a, b) => (a / b * 100).toFixed(1) + '%';
+    const big = rows.filter(([, c]) => c[1] >= 100000).sort((a, b) => b[1][2]/b[1][1] - a[1][2]/a[1][1]);
+    const under = rows.filter(([, c]) => c[2] / c[1] < avg).reduce((t, [, c]) => t + c[1], 0);
+    const half = (() => { const sorted = rows.slice().sort((a, b) => b[1][2] - a[1][2]); let acc = 0, n = 0; for (const [, c] of sorted) { acc += c[2]; n++; if (acc >= fb / 2) break; } return n; })();
+    const sel = ctySel && D.counties[ctySel];
+    $('cvpanel').innerHTML = `<div class="cvk">FIND A COUNTY</div>
+      <input id="cfind" class="search" list="ctynames" placeholder="Type a county, e.g. Queens" autocomplete="off" aria-label="Find a county">
+      <datalist id="ctynames">${rows.map(([, c]) => `<option value="${esc(c[0])}">`).join('')}</datalist>
+      ${sel ? `<div class="cvk" style="margin-top:14px">${esc(sel[0]).toUpperCase()}</div>
+        <div class="cvbig cin">${pct(sel[2], sel[1])}</div>
+        <div class="cvnote">born abroad · ${sel[2].toLocaleString()} of ${sel[1].toLocaleString()} people · U.S. average ${pct(fb, tot)}</div>
+        ${sel[3].length ? `<div class="cvk">MOST COMMON COUNTRIES OF BIRTH</div>${sel[3].map(([n, v]) => `<div class="row wide"><span class="n">${esc(n)}</span><span class="v">${v.toLocaleString()}</span></div>`).join('')}` : ''}`
+      : `<p class="cvnote" style="margin-top:10px">Tap a county on the map or type one above.</p>`}
+      ${sel ? `<button class="chip" id="ctyhome" style="margin-top:10px">Show the whole U.S.</button>` : ''}
+      <div class="cvk">THE BIG PICTURE</div>
+      <p class="cvnote" style="font-size:13px">U.S. average: <b style="color:var(--ink)">${pct(fb, tot)}</b> born abroad. Half of everyone born abroad lives in just <b style="color:var(--ink)">${half}</b> of ${rows.length.toLocaleString()} counties. ${pct(under, tot)} of Americans live in a county below the average.</p>
+      <div class="cvk">HIGHEST SHARE (COUNTIES OF 100,000+ PEOPLE)</div>
+      ${big.slice(0, 10).map(([f, c]) => `<button class="row wide" data-cty="${f}"><span class="n">${esc(c[0])}</span><span class="v">${pct(c[2], c[1])}</span></button>`).join('')}
+      <p class="cvnote" style="margin-top:12px">${esc(D.source)} These are 2020–2024 averages, so they don't change with the year slider.</p>`;
+    const hb = $('ctyhome'); if (hb) hb.addEventListener('click', () => { ctySel = null; CV.ctyBox = null; cmap.querySelectorAll('.cty.on').forEach(x => x.classList.remove('on')); cvZoom(CV.ctyHome); countyPanel(); });
+    const inp = $('cfind');
+    inp.addEventListener('change', () => { const q = inp.value.trim().toLowerCase(); const hit = rows.find(([, c]) => c[0].toLowerCase() === q) || rows.find(([, c]) => c[0].toLowerCase().startsWith(q)); if (hit) pickCounty(hit[0]); });
+  }
+  let cvAnim = 0;
+  function cvZoom(t, instant) {
+    const from = (cmap.getAttribute('viewBox') || '0 0 1 1').split(' ').map(Number), t0 = performance.now(), dur = instant || reduce ? 0 : 600, me = ++cvAnim;
+    const step = now => { if (me !== cvAnim) return; const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = p < .5 ? 2*p*p : 1 - (-2*p+2)**2/2;
+      cmap.setAttribute('viewBox', from.map((v, i) => v + (t[i] - v) * e).join(' ')); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function pickCounty(f) {
+    ctySel = f;
+    cmap.querySelectorAll('.cty.on').forEach(x => x.classList.remove('on'));
+    const pth = cmap.querySelector(`.cty[data-f="${f}"]`);
+    if (pth) { pth.classList.add('on'); pth.parentNode.appendChild(pth);
+      const bb = pth.getBBox(), H = CV.ctyHome || [bb.x, bb.y, bb.width, bb.height], ar = H[2] / H[3];
+      let w = Math.max(bb.width * 6, H[2] / 10), h = w / ar; if (h < bb.height * 4) { h = bb.height * 4; w = h * ar; }
+      CV.ctyBox = [bb.x + bb.width/2 - w/2, bb.y + bb.height/2 - h/2, w, h]; cvZoom(CV.ctyBox); }
+    countyPanel();
+  }
+  cmap.addEventListener('click', e => { const c = e.target.closest('.cty'); if (c) pickCounty(c.dataset.f); });
+  $('cvpanel').addEventListener('click', e => { const r = e.target.closest('[data-cty]'); if (r) pickCounty(r.dataset.cty); });
+
   function openCountry(id) {
     detailReady.then(() => {
       CV.id = id; select(id); setFull(false);
       document.body.classList.add('cv'); $('cview').hidden = false;
       try { history.replaceState(null, '', '#country-' + (C[id].iso3 || id)); } catch (e) {}
-      buildCountry(); drawCountry(); fxLast = 0; requestAnimationFrame(fxLoop);
+      buildCountry(); drawCountry(); document.querySelectorAll('[data-cvm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cvm === CV.mode))); fxLast = 0; requestAnimationFrame(fxLoop);
     });
   }
   function closeCountry() {
@@ -714,7 +795,9 @@ function start(GEO, UN, FILES, WB, POP) {
     // draw the stage
     cmap.setAttribute('viewBox', view.join(' '));
     cmap.innerHTML = `<path d="${d || ''}" fill="#1d3b63" stroke="#4d79a8" stroke-width="${s*.06}" stroke-linejoin="round"/>
-      <g id="cvgray"></g><g id="cvgold"></g><g id="cvteal"></g><g id="cvfx"></g><g id="cvlbl"></g><text id="cvmsg" class="cvempty" text-anchor="middle"></text>`;
+      <g id="cvcty"></g><g id="cvgray"></g><g id="cvgold"></g><g id="cvteal"></g><g id="cvfx"></g><g id="cvlbl"></g><text id="cvmsg" class="cvempty" text-anchor="middle"></text>`;
+    $('cvmodes').hidden = id !== '840'; if (id !== '840') CV.mode = 'people';
+    if (CV.mode === 'counties') drawCounties();
     const mk = (g, pts, cls, h) => pts.forEach(([x, y]) => { const u = el('use', {href: '#pp', x: x - h*.25, y: y - h*.5, width: h*.5, height: h, class: cls}, g); u.style.display = 'none'; });
     mk(cmap.querySelector('#cvgray'), CV.grayPts, 'g', s*.62);
     mk(cmap.querySelector('#cvgold'), CV.goldPts, 'o', s);
@@ -787,7 +870,7 @@ function start(GEO, UN, FILES, WB, POP) {
   function fxLoop(now) {
     if (!CV.id) { fxLast = 0; return; }
     const dt = fxLast ? Math.min(.1, (now - fxLast) / 1000) : 0; fxLast = now;
-    if (!reduce && CV.fu) for (const f of CV.flows) {
+    if (!reduce && CV.fu && CV.mode !== 'counties') for (const f of CV.flows) {
       if (f.kind === 'panel') continue;
       const r = flowAt(f, year).v; if (!r || r <= 0) continue;
       CV.acc[f.key] = (CV.acc[f.key] || Math.random()) + dt * r / f._u;
@@ -818,6 +901,7 @@ function start(GEO, UN, FILES, WB, POP) {
 
   function drawCountry() {
     if (!CV.id) return;
+    if (CV.mode === 'counties') { $('cvslider').value = year; return; }
     const id = CV.id, s = CV.s, I = inOf(id, year), O = outOf(id, year), P = popOf(id, year);
     $('cvslider').value = year;
     // gray: born here and living here
@@ -883,12 +967,12 @@ function start(GEO, UN, FILES, WB, POP) {
 
   function setMode(m) {
     MODE = m === 'share' ? 'share' : 'count'; try { localStorage.setItem('atlas.mode', MODE); } catch (e) {}
-    document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === MODE)));
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === MODE)));
     $('lgin').textContent = MODE === 'share' ? 'More arriving, as % of population' : 'More arriving';
     $('lgout').textContent = MODE === 'share' ? 'More leaving, as % of population' : 'More leaving';
     lastPanel = ''; draw();
   }
-  document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   setMode(MODE);
   select(null);
   fromHash();
