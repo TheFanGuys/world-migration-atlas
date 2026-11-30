@@ -7,11 +7,12 @@ Every country's immigration and emigration on one map, 1960–2026. Press play t
 ## Where the numbers come from
 
 - **1990–2024, every country and every country-to-country move of 100,000+ people:** UN DESA Population Division, *International Migrant Stock 2024* (CC BY 3.0 IGO). Counts are people living in a country they weren't born in, estimated every five years; the map draws straight lines between data years and marks those with ≈.
+- **1960–1980, every country and every country-to-country move of 100,000+ people:** World Bank, *Global Bilateral Migration Database* (Özden, Parsons, Schiff & Walmsley, 2011), every 10 years. Joined to the UN figures at 1990.
 - **Added country data:** files in `data/countries/`. The first five (United States, United Kingdom, Canada, Australia, India) come from Chris Fogarty's country migration videos and reach back to 1960.
 
 ## Help fill the gaps
 
-Most countries have no data before 1990, and nothing after 2024 yet. The site lists every gap with links to sources and a **Send data** button. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Most countries have nothing after 2024 yet, and no yearly arrival, boat, border or removal numbers. The site lists every gap with links to sources and a **Send data** button. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Files
 
@@ -20,7 +21,8 @@ Most countries have no data before 1990, and nothing after 2024 yet. The site li
 | `index.html` | The whole app — one file, no build step |
 | `data/map.json` | Country shapes, light version that loads first (Natural Earth via world-atlas) |
 | `data/map-detail.json` | Detailed country shapes, swapped in after the page loads |
-| `data/un-2024.json` | UN migrant stock 2024, in thousands |
+| `data/un-2024.json` | UN migrant stock 2024 and population, in thousands |
+| `data/wb-1960-2000.json` | World Bank migrant stock 1960–2000, in people |
 | `data/countries/*.json` | Added data, one file per country |
 | `data/TEMPLATE.csv` | Blank sheet for sending numbers |
 

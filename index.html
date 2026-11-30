@@ -188,7 +188,7 @@ body.cv{overflow:hidden}
       <li><b>We check it and add it.</b> Once it's in, the map uses your numbers for that country and credits you.</li>
     </ol>
     <div class="srcs">
-      <a href="https://databank.worldbank.org/source/global-bilateral-migration/preview/on" target="_blank" rel="noopener"><b>World Bank DataBank: Global Bilateral Migration</b><span>Every pair of countries for 1960, 1970, 1980, 1990 and 2000. This is the one for the 1960–1989 gaps.</span></a>
+      <a href="https://databank.worldbank.org/source/global-bilateral-migration/preview/on" target="_blank" rel="noopener"><b>World Bank DataBank: Global Bilateral Migration</b><span>Every pair of countries for 1960, 1970, 1980, 1990 and 2000. Already loaded for 1960–1980.</span></a>
       <a href="https://www.un.org/development/desa/pd/content/international-migrant-stock" target="_blank" rel="noopener"><b>UN DESA: International Migrant Stock 2024</b><span>Already on the map for 1990–2024. Nothing to send from here.</span></a>
       <a href="https://unstats.un.org/home/nso_sites/" target="_blank" rel="noopener"><b>UN list of national statistics offices</b><span>The page is headed "Partners". Some links on it are old; search the office's name if one doesn't open.</span></a>
     </div>
@@ -231,11 +231,11 @@ const val = (s, y, lead = 0) => {
 };
 const exact = (s, y) => !!s && s.some(p => Math.abs(p[0]-y) < .13);
 
-Promise.all([getJSON('data/map.json'), getJSON('data/un-2024.json'), getJSON('data/countries/index.json')])
-  .then(([GEO, UN, list]) => Promise.all(list.map(k => getJSON('data/countries/' + k + '.json'))).then(files => start(GEO, UN, files)))
+Promise.all([getJSON('data/map.json'), getJSON('data/un-2024.json'), getJSON('data/countries/index.json'), getJSON('data/wb-1960-2000.json').catch(() => null)])
+  .then(([GEO, UN, list, WB]) => Promise.all(list.map(k => getJSON('data/countries/' + k + '.json'))).then(files => start(GEO, UN, files, WB)))
   .catch(e => { $('panel').innerHTML = '<p class="warn">Could not load the data files. If you opened this file straight from your phone or computer, open it from the website instead.</p>'; console.error(e); });
 
-function start(GEO, UN, FILES) {
+function start(GEO, UN, FILES, WB) {
   const C = UN.countries, NAME = {}, BY3 = {};
   for (const id in C) { NAME[id] = C[id].name; if (C[id].iso3) BY3[C[id].iso3] = id; }
   const ser = a => UN.years.map((y,i) => [y, a[i]/1000]);
@@ -245,6 +245,12 @@ function start(GEO, UN, FILES) {
   const CON = {};
   for (const f of FILES) { const id = BY3[f.iso3]; if (!id) continue; CON[id] = {f, in: f.arriving && toM(f.arriving.points), out: f.leaving && toM(f.leaving.points)}; }
 
+  const wbSer = (wbArr, unArr) => { if (!wbArr) return null; const pts = [[1960, wbArr[0]/1e6], [1970, wbArr[1]/1e6], [1980, wbArr[2]/1e6]];
+    pts.push([1990, unArr ? unArr[0]/1000 : wbArr[3]/1e6]); return pts; };
+  const WBIN = {}, WBOUT = {};
+  if (WB) { for (const id in WB.arriving) WBIN[id] = wbSer(WB.arriving[id], UN.arriving[id]); for (const id in WB.leaving) WBOUT[id] = wbSer(WB.leaving[id], UN.leaving[id]); }
+  const early = (s, y) => ({m: val(s, y), src: 'World Bank', est: ![1960, 1970, 1980].includes(Math.round(y*4)/4)});
+
   // corridors: UN pairs plus any early points from contributed files
   const PAIRS = UN.corridors.map(([o,d,a]) => ({o, d, s: ser(a)}));
   const pairOf = (o, d) => PAIRS.find(p => p.o === o && p.d === d) || (PAIRS.push({o, d, s: []}), PAIRS[PAIRS.length-1]);
@@ -253,16 +259,25 @@ function start(GEO, UN, FILES) {
     for (const k in f.destinations || {}) if (BY3[k]) { const p = pairOf(id, BY3[k]); p.s = toM(f.destinations[k]).concat(p.s).sort((a,b) => a[0]-b[0]); p.lead = 6; }
     for (const k in f.origins || {}) if (BY3[k]) { const p = pairOf(BY3[k], id); p.s = toM(f.origins[k]).concat(p.s).sort((a,b) => a[0]-b[0]); p.lead = 6; }
   }
+  // World Bank 1960–1980 for country pairs (skipped where added data already covers those years)
+  if (WB) for (const [o, d, v] of WB.corridors) {
+    const p = pairOf(o, d); if (p.s.length && p.s[0][0] < 1990) continue;
+    const pts = [[1960, v[0]/1e6], [1970, v[1]/1e6], [1980, v[2]/1e6]];
+    if (!p.s.length) { pts.push([1990, v[3]/1e6], [2000, v[4]/1e6], [2000.5, 0]); }   // only big before 1990: fade out after 2000
+    p.s = pts.concat(p.s); p.wb = true;
+  }
 
   function inOf(id, y) {
     const c = CON[id]; const x = c && c.in ? val(c.in, y) : null;
     if (x != null) return {m: x, src: c.f.credit, est: !exact(c.in, y)};
+    if (y < 1990 && WBIN[id]) return early(WBIN[id], y);
     if (!UN.arriving[id] || y < 1990) return {m: null};
     const s = ser(UN.arriving[id]); return {m: val(s, y), src: 'UN', est: !exact(s, y)};
   }
   function outOf(id, y) {
     const c = CON[id]; const x = c && c.out ? val(c.out, y) : null;
     if (x != null) return {m: x, src: c.f.credit, est: !exact(c.out, y)};
+    if (y < 1990 && WBOUT[id]) return early(WBOUT[id], y);
     if (!UN.leaving[id] || y < 1990) return {m: null};
     const s = ser(UN.leaving[id]); return {m: val(s, y), src: 'UN', est: !exact(s, y)};
   }
@@ -281,6 +296,7 @@ function start(GEO, UN, FILES) {
     for (const [key, label, unKey, conKey] of [['arriving','People arriving (born abroad, living here)','arriving','in'], ['leaving','People leaving (born here, living abroad)','leaving','out']]) {
       const con = CON[id] && CON[id][conKey], has = new Set();
       if (UN[unKey][id]) for (let y = 1990; y <= 2024; y++) has.add(y);
+      if ((unKey === 'arriving' ? WBIN : WBOUT)[id]) for (let y = 1960; y <= 1989; y++) has.add(y);
       if (con) for (let y = Math.ceil(con[0][0]); y <= Math.floor(con[con.length-1][0]); y++) has.add(y);
       const miss = []; for (let y = START; y <= END; y++) if (!has.has(y)) miss.push(y);
       const parts = []; let cur = [];
@@ -294,7 +310,7 @@ function start(GEO, UN, FILES) {
     return g;
   }
   const issueURL = (id, gap) => `https://github.com/${REPO}/issues/new?` + new URLSearchParams({template: 'data-submission.yml', title: `Data: ${NAME[id]} — ${gap ? gap.key + ' ' + gap.range : ''}`, country: NAME[id], iso3: C[id].iso3 || '', years: gap ? gap.range : ''}).toString();
-  const WB = 'https://databank.worldbank.org/source/global-bilateral-migration/preview/on';
+  const WBURL = 'https://databank.worldbank.org/source/global-bilateral-migration/preview/on';
   const NSO = 'https://unstats.un.org/home/nso_sites/';
   function howTo(id, x) {
     const n = NAME[id], over = CON[id] && CON[id].f.howto && CON[id].f.howto[x.key + ' ' + x.range];
@@ -321,7 +337,7 @@ function start(GEO, UN, FILES) {
       `<b>Year</b>: 1960, 1970 and 1980 (it only has every 10 years; the map fills the years between)`,
       `Click <b>Download options</b>, then <b>CSV</b> or <b>Excel</b>.`,
       x.key === 'corridors' ? `Type the biggest pairs into the form as year, people, other country (example: 1970, 760000, Mexico). Attach the whole file if you can.` : `The file has one row per country. Add them up and type the totals into the form. If that's too much on a phone, type the rows you can and say so in Notes.`],
-      links: [[WB, 'World Bank DataBank: Global Bilateral Migration (1960–2000)']], html: true};
+      links: [[WBURL, 'World Bank DataBank: Global Bilateral Migration (1960–2000)']], html: true};
   }
 
   // ---- state ----
@@ -353,7 +369,7 @@ function start(GEO, UN, FILES) {
     $('year').textContent = Math.floor(year);
     const banner = $('banner');
     banner.style.display = year < 1990 ? 'block' : 'none';
-    banner.textContent = 'Before 1990, only countries with added data show. The UN world data starts in 1990 — see Missing data to help.';
+    banner.textContent = WB ? 'Before 1990: World Bank figures for 1960, 1970 and 1980; years between are estimates (≈).' : 'Before 1990, only countries with added data show. The UN world data starts in 1990 — see Missing data to help.';
     for (const id in byId) { byId[id].style.fill = tint(id) || ''; byId[id].classList.toggle('sel', id === sel); }
 
     const N = sel ? 40 : small ? 45 : 110, rows = [];
@@ -403,7 +419,7 @@ function start(GEO, UN, FILES) {
         `<p class="note">Numbers are people living in a country they weren't born in, not moves per year. Tap any country or row. <a href="#missing">See what's missing →</a></p>`;
     } else {
       const I = inOf(sel, year), O = outOf(sel, year), con = CON[sel];
-      const tag = s => s && s !== 'UN' ? '<span class="tag">added data</span>' : '';
+      const tag = s => s === 'World Bank' ? '<span class="tag">World Bank</span>' : s && s !== 'UN' ? '<span class="tag">added data</span>' : '';
       h = `<div class="cardtop"><button class="close" data-back>✕ Close</button>
              <div class="stepper"><button data-step="-1" aria-label="Year back">‹</button><b>${yr}</b><button data-step="1" aria-label="Year forward">›</button></div></div>
            <h2>${esc(NAME[sel])}</h2>`;
@@ -423,7 +439,7 @@ function start(GEO, UN, FILES) {
       const g = gaps(sel).filter(x => !x.later), now = g.find(x => { const [a,b] = x.range.split('–').map(Number); return yr >= a && yr <= (b || a); });
       h += `<p class="gap">${g.length ? `${g.length} gap${g.length > 1 ? 's' : ''} in this country's data${now ? ' — including ' + yr : ''}. ` : 'No known gaps. '}<a href="#m-${sel}" data-goto="${sel}">See what's missing</a> · <a href="${esc(issueURL(sel, now))}" target="_blank" rel="noopener">Send data</a></p>`;
       h += `<button class="chip cvopen" data-cv="${sel}">Open country view ▸</button>`;
-      h += `<p class="note">Sources: ${con ? esc(con.f.credit) + '; ' : ''}UN International Migrant Stock 2024.</p>`;
+      h += `<p class="note">Sources: ${con ? esc(con.f.credit) + '; ' : ''}World Bank Global Bilateral Migration (1960–1980); UN International Migrant Stock 2024.</p>`;
     }
     panel.innerHTML = h; drawSpark();
   }
@@ -586,7 +602,7 @@ function start(GEO, UN, FILES) {
   function openMissing(id) { $('mfind').value = NAME[id]; renderMissing(); const d = $('m-' + id); if (d) { d.open = true; d.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); } }
   renderMissing();
 
-  $('credits').innerHTML = `Data: UN DESA Population Division, <i>International Migrant Stock 2024</i> (CC BY 3.0 IGO), for 1990–2024 and all country-to-country streams. Added data: ` +
+  $('credits').innerHTML = `Data: UN DESA Population Division, <i>International Migrant Stock 2024</i> (CC BY 3.0 IGO), for 1990–2024. World Bank, <i>Global Bilateral Migration Database</i>, for 1960–1980. Added data: ` +
     Object.values(CON).map(c => esc(c.f.name) + ' — ' + esc(c.f.credit)).join('; ') + `. Open source on <a href="https://github.com/${REPO}" target="_blank" rel="noopener">GitHub</a>.`;
 
 
@@ -811,7 +827,7 @@ function start(GEO, UN, FILES) {
       ${outs.length ? `<div class="cvk">WENT TO</div>${rowsOf(outs, '#5fd0d6')}` : ''}
       ${(CV.flows || []).filter(f => f.note).map(f => `<p class="cvnote"><b style="color:${f.color}">${esc(f.label)}:</b> ${esc(f.note)}</p>`).join('')}
       ${CON[id] && CON[id].f.flows ? '' : `<p class="cvnote" style="margin-top:12px">No yearly arrival, boat, border or removal numbers for ${esc(NAME[id])} yet. <a href="#m-${id}" data-goto2="${id}">Help add them</a>.</p>`}
-      <p class="cvnote" style="margin-top:12px">Icons are placed at random inside the country, not where people actually live. ${CON[id] ? esc(CON[id].f.credit) + '; ' : ''}UN International Migrant Stock 2024.</p>`;
+      <p class="cvnote" style="margin-top:12px">Icons are placed at random inside the country, not where people actually live. ${CON[id] ? esc(CON[id].f.credit) + '; ' : ''}World Bank Global Bilateral Migration (1960–1980); UN International Migrant Stock 2024.</p>`;
   }
   let cvT = 0; new ResizeObserver(() => { if (!CV.id) return; clearTimeout(cvT); cvT = setTimeout(() => { buildCountry(); drawCountry(); }, 150); }).observe(cmap);
   $('cvpanel').addEventListener('click', e => { const g = e.target.closest('[data-goto2]'); if (g) { e.preventDefault(); closeCountry(); openMissing(g.dataset.goto2); return; } const r = e.target.closest('[data-id]'); if (r) openCountry(r.dataset.id); });
