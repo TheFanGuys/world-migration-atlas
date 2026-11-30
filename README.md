@@ -16,6 +16,9 @@ Most countries have nothing after 2024 yet, and no yearly arrival, boat, border 
 
 ## Files
 
+Every number the map uses, with sources, is listed in [DATA.md](DATA.md).
+
+
 | File | What it is |
 |---|---|
 | `index.html` | The whole app — one file, no build step |
