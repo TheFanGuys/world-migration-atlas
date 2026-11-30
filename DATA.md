@@ -1,6 +1,6 @@
 # World Migration Atlas — Data Book
 
-Every number the map uses, with where it came from. Generated 2026-11-29 from the files in `data/`.
+Every input number the map uses, with the reported source. A video citation is not verification against an original agency table. Generated 2026-11-29 from the files in `data/`.
 
 **How to read the numbers:** K = thousand, M = million. "Born abroad" means people living in a country they were not born in. "Living abroad" means people born in a country who now live in another one. These are head counts of everyone living there (stock), not yearly arrivals. A number marked ᵛ comes from the creator's country videos. — means no figure.
 
@@ -30,7 +30,7 @@ Every number the map uses, with where it came from. Generated 2026-11-29 from th
 - **U.S. counties:** U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates, tables B05002 and B05006 (via github.com/joshgreenman1973/foreign-born-map, checked against published county figures). Puerto Rico not included.
 - **Different counts (U.S.):** reports by FAIR, the Center for Immigration Studies, Pew Research Center and the Center for Migration Studies; links in section 8.
 
-Where sources overlap, the map uses the video numbers first, then the World Bank (before 1990), then the UN.
+Where sources overlap, the map uses the video numbers first, then the World Bank (before 1990), then the UN. This priority does not establish that a video figure matches the original agency series. The 1980–1990 interpolation crosses a source change; do not interpret its slope as measured annual movement. After the last observation, migrant-stock values are not carried forward. Puerto Rico-to-mainland links are excluded from international corridors shown on the map; the underlying source tables below retain their original geography.
 
 ## 2. Every country: born abroad, living here
 
@@ -1391,7 +1391,7 @@ Read from the yearly "IN & OUT" panel of each video, frame by frame, and checked
 
 ### United States (U.S. fiscal year (Oct–Sep))
 
-| Year | Green cards | Border | Refugees | Citizens | Deported |
+| Year | Green cards | Border series* | Refugees | Citizens | Removal series* |
 |---|---:|---:|---:|---:|---:|
 | 1960 | 265,000 | 21,000 | — | 119,000 | 60,000 |
 | 1961 | 271,000 | 22,000 | — | 132,000 | 61,000 |
@@ -1461,8 +1461,8 @@ Read from the yearly "IN & OUT" panel of each video, frame by frame, and checked
 | 2025 | — | ≈90,000 | 38,000 | — | 320,000 |
 | 2026 | — | ≈96,000 | 16,000 | — | 356,000 |
 
-- **Border:** Border apprehensions to FY1999; encounters from FY2000. From FY2000 the video shows one month at a time, so the yearly figure is about 12 times a typical month.
-- **Deported:** FY2025–26: ICE only; FY2026 to July 20.
+- **Border series*:** Apprehensions through FY1999; CBP encounters from FY2000. These are event counts, not verified admissions or unique people. From FY2000 video values approximate 12 times a typical month; the original CBP tables remain to be checked. The website displays these as separate panel-only measures, without border-walker animation.
+- **Removal series*:** Historical video figures have unresolved agency coverage and removal/return definitions. FY2025–26 is ICE only; FY2026 is partial through July 20. These are now separate panel-only series, without directional flights, pending original-source verification.
 - Green cards FY1960–2024: 49.4M
 - Refugees resettled 1975–2024: 3.65M
 
@@ -1615,7 +1615,7 @@ Read from the yearly "IN & OUT" panel of each video, frame by frame, and checked
 - **New PRs:** New permanent residents per year.
 - **Asylum:** 2017–2024: about 12 times the months shown in the video.
 - **Crossed:** Crossings between ports of entry (Roxham Road, Que.). Closed to claims 25 Mar 2023. About 12 times the months shown; 2025 is twice Jan–Jun.
-- **Removed:** CBSA removals; to 2019 these are fiscal years.
+- **Removed:** CBSA removals; to 2019 these are fiscal years. Shown as a numerical panel, not directional flights, because destinations are not in the source.
 - Latest census count is 2021; the next one is due Feb 2027.
 - New permanent residents 2023–2025: 1,349,218
 
@@ -1690,7 +1690,7 @@ Read from the yearly "IN & OUT" panel of each video, frame by frame, and checked
 | 2024 | 661,400 | 429,200 | — | 20,000 | 192,200 | 7,942 |
 | 2025 | 568,400 | 305,600 | — | 20,000 | 165,200 | 6,646 |
 
-- **Arrived:** Before 2015 the planes follow net overseas migration, as in the video.
+- **Arrived:** Before 2015, net overseas migration was formerly used as a fallback for arrival planes; that substitution has been removed. Net and gross arrivals are separate series.
 - **Boats:** People arriving by boat, calendar year. 2009–2013 are about 12 times the months shown in the video. Since late 2013 boats are turned back or sent offshore.
 - All migrant arrivals 2022–23 to 2024–25: about 1.97M, about 1.38M on temporary visas
 
@@ -1733,7 +1733,7 @@ Born in India, living abroad, from the India video. 1966 by destination; totals 
 - Money sent home in 2025: $150.7B
 - H-1B approvals FY2024: 283,397 (71% of all)
 
-## 8. United States: different counts of people here illegally
+## 8. United States: different estimates of unauthorized population
 
 These are estimates, and the groups disagree. They count people here illegally, who are mostly already inside the "born abroad, living here" number. They are not extra people on top of it. Surveys miss some people; each group adjusts for that differently.
 

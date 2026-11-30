@@ -130,7 +130,7 @@
   {
    "key": "newprs",
    "label": "New PRs",
-   "kind": "plane-in",
+   "kind": "panel",
    "color": "#7fd6d6",
    "points": [
     [
@@ -394,7 +394,7 @@
      393800
     ]
    ],
-   "note": "New permanent residents per year."
+   "note": "New permanent residents per year. Not animated: this is a legal-status count, not a count of physical border entries."
   },
   {
    "key": "asylum",
@@ -474,7 +474,7 @@
   {
    "key": "crossed",
    "label": "Crossed",
-   "kind": "walk-in",
+   "kind": "panel",
    "from": "USA",
    "color": "#f0a05a",
    "points": [
@@ -526,7 +526,7 @@
     2024,
     2025
    ],
-   "note": "Crossings between ports of entry (Roxham Road, Que.). Closed to claims 25 Mar 2023. About 12 times the months shown; 2025 is twice Jan–Jun.",
+   "note": "Crossings between ports of entry (Roxham Road, Que.). Closed to claims 25 Mar 2023. About 12 times the months shown; 2025 is twice Jan–Jun. Not animated: destinations or admission outcomes are not documented for this series.",
    "at": [
     -73.39,
     45.01
@@ -572,7 +572,7 @@
   {
    "key": "removed",
    "label": "Removed",
-   "kind": "plane-out",
+   "kind": "panel",
    "color": "#ff5a5a",
    "points": [
     [
@@ -620,7 +620,7 @@
      23200
     ]
    ],
-   "note": "CBSA removals; to 2019 these are fiscal years."
+   "note": "CBSA removals; to 2019 these are fiscal years. Not animated: destinations or admission outcomes are not documented for this series."
   }
  ],
  "flows_year": "calendar year unless noted",

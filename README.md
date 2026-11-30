@@ -1,6 +1,6 @@
 # World Migration Atlas
 
-Every country's immigration and emigration on one map, 1960–2026. Press play to watch it change, tap any country for its card, or switch to **map only**.
+Migrant stocks for countries worldwide through 2024, with selected newer national data. Press play to watch it change, tap any country for its card, or switch to **map only**.
 
 **Live map:** https://thefanguys.github.io/world-migration-atlas/
 
@@ -16,7 +16,7 @@ Most countries have nothing after 2024 yet, and no yearly arrival, boat, border 
 
 ## Files
 
-Every number the map uses, with sources, is listed in [DATA.md](DATA.md).
+Every input number the map uses, with its reported source category, is listed in [DATA.md](DATA.md). Many video-derived figures still need original-table verification; see [SOURCE-STATUS.md](SOURCE-STATUS.md).
 
 
 | File | What it is |
@@ -34,3 +34,9 @@ Every number the map uses, with sources, is listed in [DATA.md](DATA.md).
 ## Run it yourself
 
 Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / root). Opening `index.html` straight from your computer won't load the data — it has to be served by a website.
+
+## Definitions and reuse
+
+The global map's corridors are birthplace–residence stocks, not observed journeys in that year. Between source years, values are linear estimates. World Bank observations end in 1980 for the early map, and the 1990 join changes source to UN DESA. Values are blank after a series' last observation. Some selected yearly country measures come from videos and await reconciliation with original agency tables; see [SOURCE-STATUS.md](SOURCE-STATUS.md). Do not add annual categories to migrant stocks or to each other.
+
+The app's original code is MIT licensed (see [LICENSE](LICENSE)). The source datasets, map geometry, and third-party material have their own terms; the MIT license does not cover those items. See [DATA-RIGHTS.md](DATA-RIGHTS.md) and the originating sources before redistribution.

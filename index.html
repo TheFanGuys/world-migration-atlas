@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>World Migration Atlas</title>
-<meta name="description" content="Every country's immigration and emigration on one map, 1960–2026. Open data — help fill the gaps.">
+<meta name="description" content="Explore international migrant stocks from 1960–2024, with selected newer country data. Open data — help fill the gaps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -28,13 +28,13 @@ h1{margin:0;font-size:clamp(15px,2vw,18px);font-weight:600;color:var(--out)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:12px}
 @media(min-width:960px){.grid{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
 .mapbox{background:#091222;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-#map{display:block;width:100%;aspect-ratio:1000/470;touch-action:pan-y;cursor:grab}#map.dragging{cursor:grabbing}.mapwrap{position:relative}.zoombtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.zoombtns button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#11203ae6;font-size:20px;font-weight:700;line-height:1}.zoombtns button#zhome{font-size:13px}@media(max-width:600px){.zoombtns{right:6px;top:6px;gap:4px}.zoombtns button{width:30px;height:30px;font-size:16px;border-radius:8px}.zoombtns button#zhome{font-size:9px}}
+#map{display:block;width:100%;aspect-ratio:1000/470;touch-action:pan-y;cursor:grab}#map.dragging{cursor:grabbing}.mapwrap{position:relative}.zoombtns{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.zoombtns button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#11203ae6;font-size:20px;font-weight:700;line-height:1}.zoombtns button#zhome{font-size:13px}@media(max-width:600px){.zoombtns{right:6px;top:6px;gap:4px}.zoombtns button{width:44px;height:44px;font-size:18px;border-radius:8px}.zoombtns button#zhome{font-size:12px}}
 .land{fill:var(--land);stroke:var(--edge);stroke-width:.4;vector-effect:non-scaling-stroke;cursor:pointer}
 .land.sel{stroke:#fff;stroke-width:1.5}
 .arc,.flow{fill:none;stroke-linecap:round;pointer-events:none}
-.flow{stroke:#fff6d8;animation:run 1.8s linear infinite}
-@keyframes run{to{stroke-dashoffset:-40}}
+.flow{stroke:#fff6d8;opacity:.65}
 @media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.mapexplain{margin:10px 0 0;color:var(--ink);font-size:14px;max-width:78ch}body.full .mapexplain{display:block;position:fixed;bottom:64px;left:14px;right:14px;z-index:40;background:var(--bg);padding:6px}
 .lbl{fill:#fff;font-weight:700;paint-order:stroke;stroke:#091222;stroke-linejoin:round;pointer-events:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px 0;font-size:13px;color:var(--dim)}
 .modes{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex-basis:100%;max-width:max-content;margin-bottom:4px}.mode{border:0;background:none;color:var(--dim);font-size:13px;font-weight:600;padding:8px 12px;min-height:36px}.mode[aria-pressed=true]{background:var(--out);color:#06202a}
@@ -77,7 +77,7 @@ button.row:hover{background:#18294a}
 .track i{display:block;height:100%;border-radius:4px}
 .note{font-size:13px;color:var(--dim);margin:10px 0 0}
 .warn{font-size:13px;color:var(--warn);background:#3a2a0a;border:1px solid #6b4a12;border-radius:8px;padding:8px 10px;margin-top:10px}
-.tag{font-size:11px;font-weight:600;color:#06202a;background:var(--out);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.tag{font-size:12px;font-weight:600;color:#06202a;background:var(--out);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .gap{font-size:13px;color:var(--warn);margin-top:12px}
 
 /* map-only mode */
@@ -115,7 +115,7 @@ footer{color:var(--dim);font-size:13px;margin-top:28px;max-width:85ch}
 #cview[hidden]{display:none}
 body.cv{overflow:hidden}
 #cvmodes{flex-basis:auto;margin:0 0 0 auto}
-.ctyscale{display:flex;gap:0;margin:4px 0}.ctyscale span{flex:1;height:10px}.ctylbl{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+.ctyscale{display:flex;gap:0;margin:4px 0}.ctyscale span{flex:1;height:10px}.ctylbl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
 .cty{stroke:#0a1730;stroke-width:.3px;vector-effect:non-scaling-stroke;cursor:pointer}.cty.on{stroke:#fff;stroke-width:2px}
 #cfind{width:100%;margin:6px 0 4px}
 .cvhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px max(3vw,14px) 4px}
@@ -135,15 +135,15 @@ body.cv{overflow:hidden}
 .cvbar{display:flex;align-items:center;gap:10px;padding:8px max(3vw,14px) 12px}
 .cvempty{fill:var(--warn);font-weight:600}
 .cvlbl{font-weight:700;paint-order:stroke;stroke:#0a1730;stroke-linejoin:round}
-@media(max-width:760px){.cvhead{flex-wrap:wrap}#cvmodes{order:3;margin:2px 0 0}.cvlegend{font-size:11px;gap:4px 10px}.cvlegend .cvflowkey{margin-top:2px}.cvbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.cvpanel{align-self:stretch}}
-.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px 10px;margin:6px 0 4px}.io b{display:block;font-size:11px;font-weight:700}.io span{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}.io small{display:block;font-size:11px;color:var(--dim)}
+@media(max-width:760px){.cvhead{flex-wrap:wrap}#cvmodes{order:3;margin:2px 0 0}.cvlegend{font-size:12px;gap:4px 10px}.cvlegend .cvflowkey{margin-top:2px}.cvbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}.cvpanel{align-self:stretch}}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px 10px;margin:6px 0 4px}.io b{display:block;font-size:12px;font-weight:700}.io span{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}.io small{display:block;font-size:12px;color:var(--dim)}
 .cvflowkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:6px}.cvflowkey svg{width:16px;height:12px;vertical-align:-2px;margin-right:3px}
 .est{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .est h3{margin:0 0 4px;font-size:14px}
 .estaxis{position:relative;height:46px;margin:10px 6px 4px}
 .estaxis .ln{position:absolute;left:0;right:0;top:18px;height:2px;background:#ffffff22}
 .estaxis .dot{position:absolute;top:12px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%);border:2px solid #0b1628}
-.estaxis .tk{position:absolute;top:30px;font-size:11px;color:var(--dim);transform:translateX(-50%)}
+.estaxis .tk{position:absolute;top:30px;font-size:12px;color:var(--dim);transform:translateX(-50%)}
 .erow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid #ffffff10;font-size:13px}
 .erow i{width:10px;height:10px;border-radius:50%;margin-top:4px}
 .erow a{color:var(--ink);font-weight:600;text-decoration:none}.erow a:hover{text-decoration:underline}
@@ -158,18 +158,19 @@ body.cv{overflow:hidden}
 <div class="wrap">
   <header>
     <div>
-      <h1>World Migration Atlas · 1960–2026</h1>
-      <p class="sub">Every country, arriving and leaving at once. Tap any country.</p>
+      <h1>World Migration Atlas · 1960–2024 data, selected countries later</h1>
+      <p class="sub">Explore where people born in one country live in another. Tap any country.</p>
       <div class="nav"><a href="#top-map">Map</a><a href="#missing">Missing data</a><a href="#help">How to help</a></div>
     </div>
     <div id="year">1990</div>
   </header>
 
+  <p class="mapexplain">Lines connect where people were born to where they live in the selected year. They do not count trips made that year. Years between observations are estimates (≈); a blank year has no stock figure.</p>
   <div class="grid" id="top-map">
     <div>
       <div class="mapbox">
         <div class="mapwrap"><svg id="map" viewBox="0 0 1000 470" role="img" aria-label="World map of migration. Pinch or scroll to zoom, drag to move."></svg><div class="zoombtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Whole world">World</button></div></div>
-        <div class="legend"><span class="modes" role="group" aria-label="Colour the map by"><button class="mode" data-mode="count">Number of people</button><button class="mode" data-mode="share">% of population</button></span><span><i style="background:#f5a623"></i><span id="lgin">More arriving</span></span><span><i style="background:#5fd0d6"></i><span id="lgout">More leaving</span></span><span>Streams run origin → destination</span><span id="banner"></span></div>
+        <div class="legend"><span class="modes" role="group" aria-label="Colour the map by"><button class="mode" data-mode="count">Number of people</button><button class="mode" data-mode="share">% of population</button></span><span><i style="background:#f5a623"></i><span id="lgin">More born abroad here</span></span><span><i style="background:#5fd0d6"></i><span id="lgout">More born here living abroad</span></span><span>Lines connect birthplace → residence, not yearly trips</span><span id="banner"></span></div>
         <div class="bar">
           <button id="play" class="round" aria-label="Play">▶</button>
           <span class="ends">1960</span>
@@ -180,13 +181,13 @@ body.cv{overflow:hidden}
       </div>
       <div class="tools" id="chips"></div>
     </div>
-    <div class="panel" id="panel" aria-live="polite"><p class="note">Loading data…</p></div>
+    <div class="panel" id="panel"><p class="note">Loading data…</p></div>
   </div>
   <datalist id="names"></datalist>
 
   <section class="band" id="missing">
     <h2>Missing data</h2>
-    <p class="lead">Gaps you can fill today, country by country, biggest countries first. Pick one, open "How to get it", and send the numbers in.</p>
+    <p class="lead">Explore gaps country by country, biggest countries first. Some require an unpublished or independently verified source. Pick one, open "How to get it", and send the numbers in.</p>
     <div class="sums" id="sums"></div>
     <p class="note" id="mnote" style="margin:-4px 0 14px"></p>
     <div class="filters">
@@ -198,7 +199,7 @@ body.cv{overflow:hidden}
 
   <section class="band" id="help">
     <h2>How to add data</h2>
-    <p class="lead">Anyone can help. You need a free GitHub account to send data. Every number needs a link to where it came from.</p>
+    <p class="lead">Anyone can help. You need a free GitHub account to send data. Every number needs a link to its original table. Read the <a href="https://github.com/TheFanGuys/world-migration-atlas/blob/main/SOURCE-STATUS.md">source verification status</a> before using video-derived figures.</p>
     <ol class="steps">
       <li><b>Pick a gap</b> in the Missing data list above. Each one says the country, what's missing, and which years.</li>
       <li><b>Open "How to get it"</b> under that gap. It names the exact database, what to pick in each box, and which years. "Arriving" means people born in another country living there. "Leaving" means people born there living in other countries. Sources call these totals "migrant stock" or "foreign-born population", not yearly arrivals.</li>
@@ -216,10 +217,10 @@ body.cv{overflow:hidden}
   <footer id="credits"></footer>
 </div>
 
-<div id="cview" hidden role="dialog" aria-label="Country view">
+<div id="cview" hidden role="dialog" aria-modal="true" aria-label="Country view">
   <div class="cvhead"><div class="cvtitle" id="cvtitle"></div><span class="modes" id="cvmodes" hidden><button class="mode" data-cvm="people">People</button><button class="mode" data-cvm="counties">Counties</button></span><button class="chip" id="cvclose">✕ Close</button></div>
   <div class="cvlegend" id="cvlegend"></div>
-  <div class="cvbody"><svg id="cmap" role="img" aria-label="Country map with people icons"></svg><div class="cvpanel" id="cvpanel"></div></div>
+  <div class="cvbody"><svg id="cmap" role="img" aria-label="Illustrative people and separate annual events. Numerical values are in the adjacent country panel."></svg><div class="cvpanel" id="cvpanel"></div></div>
   <div class="cvbar">
     <button id="cvplay" class="round" style="background:var(--in);color:#1b1200" aria-label="Play">▶</button>
     <span class="ends">1960</span><input id="cvslider" type="range" min="1960" max="2026" step="0.25" aria-label="Year"><span class="ends">2026</span>
@@ -236,22 +237,31 @@ const START = 1960, END = 2026;
 const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeURL = u => { try { const v = new URL(String(u)); return v.protocol === 'https:' ? v.href : '#help'; } catch { return '#help'; } };
+const safeColor = c => /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(String(c)) ? c : '#8fa3c0';
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
 const fmt = m => m == null ? '—' : m >= 10 ? m.toFixed(1)+'M' : m >= 1 ? m.toFixed(2)+'M' : Math.round(m*1000).toLocaleString()+'K';
+const kName = k => String(k).replace(/[^A-Z0-9_-]/gi, '');
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 
-// value on a series of [year, millions] points; holds the last value; null before the first (with optional lead-in)
+// value on a series of [year, millions] points; null after the last observation (with optional early lead-in)
 const val = (s, y, lead = 0) => {
   if (!s || !s.length || y < s[0][0] - lead) return null;
   if (y <= s[0][0]) return s[0][1];
   for (let i = 1; i < s.length; i++) if (y <= s[i][0]) { const [a,va] = s[i-1], [b,vb] = s[i]; return va + (vb-va)*(y-a)/(b-a); }
-  return s[s.length-1][1];
+  return y === s[s.length-1][0] ? s[s.length-1][1] : null;
 };
 const exact = (s, y) => !!s && s.some(p => Math.abs(p[0]-y) < .13);
 
 Promise.all([getJSON('data/map.json'), getJSON('data/un-2024.json'), getJSON('data/countries/index.json'), getJSON('data/wb-1960-2000.json').catch(() => null), getJSON('data/population-1960-1985.json').catch(() => null)])
-  .then(([GEO, UN, list, WB, POP]) => Promise.all(list.map(k => getJSON('data/countries/' + k + '.json'))).then(files => start(GEO, UN, files, WB, POP)))
-  .catch(e => { $('panel').innerHTML = '<p class="warn">Could not load the data files. If you opened this file straight from your phone or computer, open it from the website instead.</p>'; console.error(e); });
+  .then(async ([GEO, UN, list, WB, POP]) => {
+    const results = await Promise.allSettled(list.map(k => getJSON('data/countries/' + k + '.json')));
+    const files = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+    const failed = results.map((r,i) => r.status === 'rejected' ? kName(list[i]) : null).filter(Boolean);
+    start(GEO, UN, files, WB, POP);
+    if (failed.length || !WB || !POP) { const warning = document.createElement('p'); warning.className = 'warn'; warning.textContent = `Some data did not load: ${[...failed, ...(!WB ? ['World Bank 1960–1980'] : []), ...(!POP ? ['early population'] : [])].join(', ')}. Reload to retry; affected values may be blank.`; $('top-map').prepend(warning); }
+  })
+  .catch(e => { $('panel').innerHTML = '<p class="warn">The map could not load its required data. Check your connection and reload this page. If you opened the HTML file directly, use the hosted site instead.</p><button class="chip" onclick="location.reload()">Retry loading</button>'; console.error(e); });
 
 function start(GEO, UN, FILES, WB, POP) {
   const C = UN.countries, NAME = {}, BY3 = {};
@@ -264,24 +274,26 @@ function start(GEO, UN, FILES, WB, POP) {
   for (const f of FILES) { const id = BY3[f.iso3]; if (!id) continue; CON[id] = {f, in: f.arriving && toM(f.arriving.points), out: f.leaving && toM(f.leaving.points)}; }
 
   const wbSer = (wbArr, unArr) => { if (!wbArr) return null; const pts = [[1960, wbArr[0]/1e6], [1970, wbArr[1]/1e6], [1980, wbArr[2]/1e6]];
-    pts.push([1990, unArr ? unArr[0]/1000 : wbArr[3]/1e6]); return pts; };
+    if (unArr) pts.push([1990, unArr[0]/1000]); return pts; };
   const WBIN = {}, WBOUT = {};
   if (WB) { for (const id in WB.arriving) WBIN[id] = wbSer(WB.arriving[id], UN.arriving[id]); for (const id in WB.leaving) WBOUT[id] = wbSer(WB.leaving[id], UN.leaving[id]); }
   const early = (s, y) => ({m: val(s, y), src: 'World Bank', est: ![1960, 1970, 1980].includes(Math.round(y*4)/4)});
 
   // corridors: UN pairs plus any early points from contributed files
-  const PAIRS = UN.corridors.map(([o,d,a]) => ({o, d, s: ser(a)}));
+  const isDomesticTerritory = (o, d) => (o === '630' && d === '840') || (o === '840' && d === '630');
+  const PAIRS = UN.corridors.filter(([o,d]) => !isDomesticTerritory(o,d)).map(([o,d,a]) => ({o, d, s: ser(a)}));
   const pairOf = (o, d) => PAIRS.find(p => p.o === o && p.d === d) || (PAIRS.push({o, d, s: []}), PAIRS[PAIRS.length-1]);
   for (const id in CON) {
     const f = CON[id].f;
-    for (const k in f.destinations || {}) if (BY3[k]) { const p = pairOf(id, BY3[k]); p.s = toM(f.destinations[k]).concat(p.s).sort((a,b) => a[0]-b[0]); p.lead = 6; }
-    for (const k in f.origins || {}) if (BY3[k]) { const p = pairOf(BY3[k], id); p.s = toM(f.origins[k]).concat(p.s).sort((a,b) => a[0]-b[0]); p.lead = 6; }
+    for (const k in f.destinations || {}) if (BY3[k] && !isDomesticTerritory(id, BY3[k])) { const p = pairOf(id, BY3[k]); p.s = toM(f.destinations[k]).concat(p.s).sort((a,b) => a[0]-b[0]); p.lead = 6; }
+    for (const k in f.origins || {}) if (BY3[k] && !isDomesticTerritory(BY3[k], id)) { const p = pairOf(BY3[k], id); p.s = toM(f.origins[k]).concat(p.s).sort((a,b) => a[0]-b[0]); p.lead = 6; }
   }
-  // World Bank 1960–1980 for country pairs (skipped where added data already covers those years)
+  // World Bank 1960–1980 for country pairs. The 1980–1990 slope crosses methods. (skipped where added data already covers those years)
   if (WB) for (const [o, d, v] of WB.corridors) {
+    if (isDomesticTerritory(o, d)) continue;
     const p = pairOf(o, d); if (p.s.length && p.s[0][0] < 1990) continue;
     const pts = [[1960, v[0]/1e6], [1970, v[1]/1e6], [1980, v[2]/1e6]];
-    if (!p.s.length) { pts.push([1990, v[3]/1e6], [2000, v[4]/1e6], [2000.5, 0]); }   // only big before 1990: fade out after 2000
+    // Do not fabricate a 2000.5 zero or extend a corridor beyond its last observed year.
     p.s = pts.concat(p.s); p.wb = true;
   }
 
@@ -316,7 +328,7 @@ function start(GEO, UN, FILES, WB, POP) {
     for (const [key, label, unKey, conKey] of [['arriving','People arriving (born abroad, living here)','arriving','in'], ['leaving','People leaving (born here, living abroad)','leaving','out']]) {
       const con = CON[id] && CON[id][conKey], has = new Set();
       if (UN[unKey][id]) for (let y = 1990; y <= 2024; y++) has.add(y);
-      if ((unKey === 'arriving' ? WBIN : WBOUT)[id]) for (let y = 1960; y <= 1989; y++) has.add(y);
+      if ((unKey === 'arriving' ? WBIN : WBOUT)[id]) for (let y = 1960; y <= (UN[unKey][id] ? 1989 : 1980); y++) has.add(y);
       if (con) for (let y = Math.ceil(con[0][0]); y <= Math.floor(con[con.length-1][0]); y++) has.add(y);
       const miss = []; for (let y = START; y <= END; y++) if (!has.has(y)) miss.push(y);
       const parts = []; let cur = [];
@@ -325,7 +337,8 @@ function start(GEO, UN, FILES, WB, POP) {
       for (const part of parts) for (const r of ranges(part)) g.push({key, label, range: rtxt(r), a: r[0], b: r[1], n: r[1]-r[0]+1, later: r[0] >= 2025});
     }
     const early = PAIRS.some(p => (p.o === id || p.d === id) && p.s.length && p.s[0][0] < 1990);
-    if (!(CON[id] && CON[id].f.flows)) g.push({key: 'flows', label: 'Yearly arrivals, boats, border crossings and removals', range: '1960–2026', a: 1960, b: 2026, n: 0});
+    if (!(CON[id] && CON[id].f.flows)) g.push({key: 'flows', label: 'Separate annual admissions, arrivals, applications, border and removal measures', range: '1960–2026', a: 1960, b: 2026, n: 0});
+    else if (CON[id].f.flows_source && /video/i.test(CON[id].f.flows_source)) g.push({key: 'verify', label: 'Verify video-derived annual measures against original agency tables', range: 'source review', a: 1960, b: 2026, n: 0});
     if (!early && !WBIN[id] && !WBOUT[id]) g.push({key: 'corridors', label: 'Where people came from and went (country by country)', range: '1960–1989', a: 1960, b: 1989, n: 30});
     return g;
   }
@@ -334,12 +347,13 @@ function start(GEO, UN, FILES, WB, POP) {
   const NSO = 'https://unstats.un.org/home/nso_sites/';
   function howTo(id, x) {
     const n = NAME[id], over = CON[id] && CON[id].f.howto && CON[id].f.howto[x.key + ' ' + x.range];
-    if (over) return over;
+    if (over) return {...over, html: false}; // Country data is text, never trusted HTML.
+    if (x.key === 'verify') return {steps: [`Find the original government table for the annual figures shown for ${esc(n)}. The current values were transcribed from a country video, so they still need independent verification.`, `Send the agency name, exact table and measure, the years and units, fiscal or calendar basis, and a direct link to the original table. Note every difference from the displayed value.`, `Keep stocks, entries, applications, encounters and removals separate; do not add overlapping categories.`], html: true, links: [[NSO, 'Find a national statistics office']]};
     if (x.key === 'flows') return {html: true, steps: [
-      `These are the moving planes, boats and walkers in the country view. There's no single world source, so they come from ${esc(n)}'s own government.`,
-      `Look for yearly counts of: <b>new permanent residents</b> or immigrant visas, <b>refugees resettled</b>, <b>asylum claims</b>, <b>people arriving by boat</b> or <b>caught crossing the border</b>, and <b>removals / deportations</b>.`,
+      `These are separate yearly measures, not necessarily people entering or leaving. There's no single world source, so they come from ${esc(n)}'s own government.`,
+      `Look for one precise annual measure at a time: <b>new permanent residents</b>, <b>refugees resettled</b>, <b>asylum applications</b>, <b>boat arrivals</b>, <b>border encounters</b>, or <b>removals</b>. An application or encounter is an event, not necessarily a unique person admitted. Do not add these categories together.`,
       `Usually published by the immigration ministry or interior ministry, or the national statistics office. Search "${esc(n)} immigration statistics yearly".`,
-      `Send each one as <b>year, people</b>, one per line, and say in Notes which kind it is (for example "removals").`],
+      `Send each one as <b>year, count</b>, one per line. State agency, territory, exact measure, fiscal or calendar period, and whether the last year is partial. Link to the original table, not a video or article about it.`],
       links: [[NSO, 'UN list of national statistics offices (page heading: "Partners")']]};
     if (x.later) return {status: 'Not published yet', steps: [`Nobody has published ${x.range} numbers yet. Skip this one for now.`], links: []};
     if (x.a >= 2025) return {steps: [
@@ -394,8 +408,8 @@ function start(GEO, UN, FILES, WB, POP) {
     const cw = svg.clientWidth || 1000, ch = svg.clientHeight || 470, sc = Math.max(vb[2]/cw, vb[3]/ch), small = cw < 600;
     $('year').textContent = Math.floor(year);
     const banner = $('banner');
-    banner.style.display = year < 1990 ? 'block' : 'none';
-    banner.textContent = WB ? 'Before 1990: World Bank figures for 1960, 1970 and 1980; years between are estimates (≈).' : 'Before 1990, only countries with added data show. The UN world data starts in 1990 — see Missing data to help.';
+    banner.style.display = year < 1990 || year > 2024 ? 'block' : 'none';
+    banner.textContent = year > 2024 ? 'After 2024: no UN stock observations. Selected country files may have newer data; blanks mean no figure.' : WB ? 'Before 1990: World Bank figures for 1960, 1970 and 1980; years between are estimates (≈). The 1980–1990 join changes source.' : 'Before 1990, only countries with added data show. The UN world data starts in 1990.';
     for (const id in byId) { byId[id].style.fill = tint(id) || ''; byId[id].classList.toggle('sel', id === sel); }
 
     const N = sel ? 40 : small ? 45 : 110, rows = [];
@@ -435,14 +449,14 @@ function start(GEO, UN, FILES, WB, POP) {
   // "Different counts" panel: outside estimates shown side by side, each with its source
   function estHTML(id) {
     const e = CON[id] && CON[id].f.estimates; if (!e) return '';
-    const latest = e.items.map(it => ({...it, last: it.points[it.points.length - 1]}));
+    const latest = e.items.map(it => ({...it, last: it.points[it.points.length - 1]})).sort((a,b) => b.last[0] - a.last[0]);
     const lo = 10e6, hi = 20e6, X = v => ((v - lo) / (hi - lo) * 100).toFixed(1);
     const ticks = [10, 12, 14, 16, 18, 20].map(m => `<span class="tk" style="left:${X(m*1e6)}%">${m}M</span>`).join('');
-    const dots = latest.map(it => `<span class="dot" title="${esc(it.group)}" style="left:${X(it.last[1])}%;background:${it.color}"></span>`).join('');
-    return `<div class="est"><h3>${esc(e.title)}</h3><p class="note" style="margin:0">Latest estimate from each group:</p>
+    const dots = latest.map(it => `<span class="dot" title="${esc(it.group)}: ${esc(it.last[2])}" style="left:${X(it.last[1])}%;background:${safeColor(it.color)}"></span>`).join('');
+    return `<div class="est"><h3>${esc(e.title)}</h3><p class="note" style="margin:0">Different reference dates and methods; do not compare these as one year's count:</p>
       <div class="estaxis" aria-hidden="true"><span class="ln"></span>${ticks}${dots}</div>
-      ${latest.map(it => `<div class="erow"><i style="background:${it.color}"></i><div><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.group)} ↗</a><small style="font-style:italic">${esc(it.stance)}</small><small style="margin-top:3px">How: ${esc(it.method)}</small>
-        <small>${it.points.map(p => `${esc(p[2])}: ${fmt(p[1]/1e6)}`).join(' · ')}</small></div><div class="num">${fmt(it.last[1]/1e6)}<small>${esc(it.last[2])}</small></div></div>`).join('')}
+      ${latest.map(it => `<div class="erow"><i style="background:${safeColor(it.color)}"></i><div><a href="${esc(safeURL(it.url))}" target="_blank" rel="noopener">${esc(it.group)} ↗</a><small style="font-style:italic">${esc(it.stance)}</small><small style="margin-top:3px">How: ${esc(it.method)}</small>
+        <small>${it.points.map(p => `${esc(p[2])}: ${fmt(p[1]/1e6)}`).join(' · ')}</small></div><div class="num">${fmt(it.last[1]/1e6)}<small>Reference date: ${esc(it.last[2])}</small></div></div>`).join('')}
       <p class="note">${esc(e.note)}</p></div>`;
   }
 
@@ -455,10 +469,10 @@ function start(GEO, UN, FILES, WB, POP) {
       const ins = Object.keys(C).map(id => [id, metric(inOf, id)]).filter(x => x[1] != null).sort((a,b) => b[1]-a[1]).slice(0, 6);
       const outs = Object.keys(C).map(id => [id, metric(outOf, id)]).filter(x => x[1] != null).sort((a,b) => b[1]-a[1]).slice(0, 6);
       const pbar = (name, v, mx, col, k) => share ? `<button class="row" data-id="${k}"><span class="n">${esc(name)}</span><span class="track"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i></span><span class="v">${(v*100).toFixed(v < .1 ? 1 : 0)}%</span></button>` : bar(name, v, mx, col, k);
-      h = `<div class="kicker">The whole world · ${yr}</div><h2>${top.length ? 'Biggest moves' : 'Countries with data'}</h2>` +
+      h = `<div class="kicker">The whole world · ${yr}</div><h2>${top.length ? 'Largest birthplace–residence links' : 'No migrant-stock figures for this year'}</h2>` +
         top.map(([p, m]) => `<button class="row wide" data-id="${p.o}"><span class="n">${esc(NAME[p.o])} → ${esc(NAME[p.d])}</span><span class="v">${fmt(m)}</span></button>`).join('') +
-        (ins.length ? `<h3 class="cin">${share ? 'Biggest share born abroad' : 'Most people arriving'}</h3>` + ins.map(([id, m]) => pbar(NAME[id], m, ins[0][1], '#f5a623', id)).join('') : '') +
-        (outs.length ? `<h3 class="cout">${share ? 'Biggest share living abroad' : 'Most people leaving'}</h3>` + outs.map(([id, m]) => pbar(NAME[id], m, outs[0][1], '#5fd0d6', id)).join('') : '') +
+        (ins.length ? `<h3 class="cin">${share ? 'Biggest share born abroad' : 'Most people born abroad here'}</h3>` + ins.map(([id, m]) => pbar(NAME[id], m, ins[0][1], '#f5a623', id)).join('') : '') +
+        (outs.length ? `<h3 class="cout">${share ? 'Biggest share living abroad' : 'Most people born here living abroad'}</h3>` + outs.map(([id, m]) => pbar(NAME[id], m, outs[0][1], '#5fd0d6', id)).join('') : '') +
         (share ? `<p class="note">Share lists only include countries of 1 million people or more. "Living abroad" is compared with the population at home.</p>` : '') +
         `<p class="note">Numbers are people living in a country they weren't born in, not moves per year. Tap any country or row. <a href="#missing">See what's missing →</a></p>`;
     } else {
@@ -473,7 +487,7 @@ function start(GEO, UN, FILES, WB, POP) {
         h += `<div class="two">
           <div class="stat"><div class="l">Born abroad, living here${tag(I.src)}</div><div class="v cin">${I.m != null ? (I.est ? '≈' : '') + fmt(I.m) : '—'}</div>${I.m != null && P0 ? `<div class="l">${(I.m/P0*100).toFixed(1)}% of population</div>` : ''}</div>
           <div class="stat"><div class="l">Born here, living abroad${tag(O.src)}</div><div class="v cout">${O.m != null ? (O.est ? '≈' : '') + fmt(O.m) : '—'}</div>${O.m != null && P0 ? `<div class="l">like ${(O.m/P0*100).toFixed(1)}% of the population</div>` : ''}</div></div>
-          ${I.m != null && O.m != null ? `<span class="net" style="background:${net >= 0 ? '#3a2a0a' : '#0d3236'};color:${net >= 0 ? '#f5a623' : '#5fd0d6'}">${net >= 0 ? 'More arriving' : 'More leaving'} · ${fmt(Math.abs(net))} difference</span>` : ''}`;
+          ${I.m != null && O.m != null ? `<span class="net" style="background:${net >= 0 ? '#3a2a0a' : '#0d3236'};color:${net >= 0 ? '#f5a623' : '#5fd0d6'}">${net >= 0 ? 'More born abroad here' : 'More born here living abroad'} · ${fmt(Math.abs(net))} difference</span>` : ''}`;
       }
       h += `<div class="fig"><svg aria-hidden="true"></svg></div>`;
       const ins = rows.filter(([p]) => p.d === sel).slice(0, 5), outs = rows.filter(([p]) => p.o === sel).slice(0, 5);
@@ -481,10 +495,10 @@ function start(GEO, UN, FILES, WB, POP) {
       if (outs.length) h += `<h3 class="cout">Went to</h3>` + outs.map(([p, m]) => bar(NAME[p.d], m, outs[0][1], '#5fd0d6', p.d)).join('');
       if (con) { for (const n of con.f.notes || []) h += `<div class="warn">${esc(n)}</div>`; for (const n of con.f.facts || []) h += `<p class="note">${esc(n)}</p>`; }
       h += estHTML(sel);
-      const g = gaps(sel).filter(x => !x.later), now = g.find(x => { const [a,b] = x.range.split('–').map(Number); return yr >= a && yr <= (b || a); });
+      const g = gaps(sel).filter(x => !x.later), now = g.find(x => { const [a,b] = x.range.split('–').map(Number); return Number.isFinite(a) && yr >= a && yr <= (b || a); });
       h += `<p class="gap">${g.length ? `${g.length} gap${g.length > 1 ? 's' : ''} in this country's data${now ? ' — including ' + yr : ''}. ` : 'No known gaps. '}<a href="#m-${sel}" data-goto="${sel}">See what's missing</a> · <a href="${esc(issueURL(sel, now))}" target="_blank" rel="noopener">Send data</a></p>`;
       h += `<button class="chip cvopen" data-cv="${sel}">Open country view ▸</button>`;
-      h += `<p class="note">Sources: ${con ? esc(con.f.credit) + '; ' : ''}World Bank Global Bilateral Migration (1960–1980); UN International Migrant Stock 2024.</p>`;
+      h += `<p class="note">${yr > 2024 ? 'Most countries have no migrant-stock observation after 2024. Annual events in the country view are separate measures. ' : ''}${sel === '840' ? 'Puerto Rico is a U.S. territory; its links to the mainland are excluded from international birthplace corridors. The UN total may use different geography. ' : ''}Sources: ${con ? esc(con.f.credit) + '; ' : ''}World Bank Global Bilateral Migration (1960–1980); UN International Migrant Stock 2024.</p>`;
     }
     panel.innerHTML = h; drawSpark();
   }
@@ -518,7 +532,8 @@ function start(GEO, UN, FILES, WB, POP) {
   $('find').addEventListener('change', e => { const id = findId(e.target.value); if (id) { select(id); e.target.value = ''; e.target.blur(); } });
 
   // ---- zoom ----
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduce = motionQuery.matches;
   const MINW = GEO.W / 40;
   const fit = (v) => { let [x, y, w, h] = v; w = Math.max(MINW, Math.min(GEO.W, w)); h = w * GEO.H / GEO.W;
     x = Math.max(-w * .3, Math.min(GEO.W - w * .7, x)); y = Math.max(-h * .3, Math.min(GEO.H - h * .7, y)); return [x, y, w, h]; };
@@ -588,10 +603,11 @@ function start(GEO, UN, FILES, WB, POP) {
     zoomTo(boxFor(sel));
   }
 
+  motionQuery.addEventListener('change', () => { if (motionQuery.matches) { setPlay(false); for (const sp of CV.sprites || []) sp.u.remove(); CV.sprites = []; } });
   // ---- time ----
   function setYear(y) { year = Math.max(START, Math.min(END, y)); slider.value = year; draw(); if (CV.id) drawCountry(); }
   function tick(now) { if (!playing) return; const dt = last ? (now-last)/1000 : 0; last = now; setYear(year + dt*2.2); if (year >= END) return setPlay(false); raf = requestAnimationFrame(tick); }
-  function setPlay(on) { playing = on; playBtn.textContent = on ? '❚❚' : '▶'; playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play'); $('cvplay').textContent = playBtn.textContent;
+  function setPlay(on) { if (reduce) on = false; playing = on; playBtn.textContent = on ? '❚❚' : '▶'; playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play'); $('cvplay').textContent = playBtn.textContent;
     if (on) { if (year >= END) year = START; last = 0; raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); }
   playBtn.addEventListener('click', () => setPlay(!playing));
   slider.addEventListener('input', () => { setPlay(false); setYear(+slider.value); });
@@ -615,8 +631,8 @@ function start(GEO, UN, FILES, WB, POP) {
   const ALL = EVERY.filter(c => c.g.length), done = EVERY.length - ALL.length;
   const totalGaps = ALL.reduce((s, c) => s + c.g.length, 0);
   const onlyFlows = ALL.filter(c => c.g.every(x => x.key === 'flows')).length;
-  $('sums').innerHTML = `<div><b>${totalGaps.toLocaleString()}</b>gaps to fill</div><div><b>${ALL.length}</b>countries with gaps</div><div><b>${done}</b>countries complete</div>`;
-  $('mnote').textContent = `${onlyFlows} of these countries are only missing yearly arrivals, boats, border crossings and removals. 2025 and 2026 aren't listed: the UN and most countries haven't published them yet.`;
+  $('sums').innerHTML = `<div><b>${totalGaps.toLocaleString()}</b>gaps to fill</div><div><b>${ALL.length}</b>countries with gaps</div><div><b>${done}</b>countries with no listed gaps</div>`;
+  $('mnote').textContent = `${onlyFlows} of these countries are only missing yearly arrivals, boats, border crossings and removals. The UN migrant-stock series ends in 2024; 2025–2026 stock gaps are omitted where no national figure exists. Video-derived annual series have separate verification gaps.`;
   let showAll = false;
   function renderMissing() {
     const q = $('mfind').value.trim().toLowerCase();
@@ -628,7 +644,7 @@ function start(GEO, UN, FILES, WB, POP) {
       g.map(x => { const h = howTo(id, x);
         return `<div class="miss"><div class="what"><b>${esc(x.label)}</b><em>${esc(x.range)}${h.status ? ' · ' + esc(h.status) : ''}</em></div>${h.status ? '' : `<a class="chip go" href="${esc(issueURL(id, x))}" target="_blank" rel="noopener">Send data</a>`}
           <details class="how" data-g="${esc(gk(id, x))}"${store.open === gk(id, x) ? ' open' : ''}><summary>How to get it</summary><ol>${h.steps.map((t, i) => { const k = gk(id, x) + '|' + i;
-            return `<li><label><input type="checkbox" data-ck="${esc(k)}"${store.ck[k] ? ' checked' : ''}><span>${h.html ? t : esc(t)}</span></label></li>`; }).join('')}</ol>${h.links.map(([u, t]) => `<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('<br>')}${h.links.length ? `<p class="tip">${wide() ? 'The link opens in a window on the right half of your screen, so these steps stay in view.' : 'The link opens in a new tab. On iPhone, swipe left or right on the address bar to flip between it and these steps. Your ticks are saved.'}</p>` : ''}</details></div>`; }).join('') +
+            return `<li><label><input type="checkbox" data-ck="${esc(k)}"${store.ck[k] ? ' checked' : ''}><span>${h.html ? t : esc(t)}</span></label></li>`; }).join('')}</ol>${h.links.map(([u, t]) => `<a class="src" href="${esc(safeURL(u))}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('<br>')}${h.links.length ? `<p class="tip">${wide() ? 'The link opens in a window on the right half of your screen, so these steps stay in view.' : 'The link opens in a new tab. On iPhone, swipe left or right on the address bar to flip between it and these steps. Your ticks are saved.'}</p>` : ''}</details></div>`; }).join('') +
       `</div></details>`).join('');
     $('mmore').style.display = q || showAll || list.length <= 30 ? 'none' : '';
   }
@@ -651,11 +667,12 @@ function start(GEO, UN, FILES, WB, POP) {
   renderMissing();
 
   $('credits').innerHTML = `Data: UN DESA Population Division, <i>International Migrant Stock 2024</i> (CC BY 3.0 IGO), for 1990–2024. World Bank, <i>Global Bilateral Migration Database</i>, for 1960–1980. U.S. counties: Census Bureau American Community Survey 2020–2024. Added data: ` +
-    Object.values(CON).map(c => esc(c.f.name) + ' — ' + esc(c.f.credit)).join('; ') + `. Open source on <a href="https://github.com/${REPO}" target="_blank" rel="noopener">GitHub</a>.`;
+    Object.values(CON).map(c => esc(c.f.name) + ' — ' + esc(c.f.credit)).join('; ') + `. See <a href="https://github.com/${REPO}/blob/main/SOURCE-STATUS.md" target="_blank" rel="noopener">verification status</a>, <a href="https://github.com/${REPO}/blob/main/DATA-RIGHTS.md" target="_blank" rel="noopener">data rights</a>, and the <a href="https://github.com/${REPO}" target="_blank" rel="noopener">GitHub repository</a>.`;
 
 
   // ================= country view =================
   const CV = {id: null}, cmap = $('cmap');
+  let priorFocus = null;
   const nice = v => { const steps = [1, 2, 5]; let m = 1e3; for (;;) { for (const k of steps) if (k*m >= v) return k*m; m *= 10; } };
   const people = n => n >= 1e6 ? (n/1e6 >= 10 ? (n/1e6).toFixed(0) : (n/1e6).toFixed(n % 1e6 ? 1 : 0)) + 'M' : n >= 1e3 ? Math.round(n/1e3) + 'K' : String(n);
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -756,17 +773,19 @@ function start(GEO, UN, FILES, WB, POP) {
 
   function openCountry(id) {
     detailReady.then(() => {
-      CV.id = id; select(id); setFull(false);
+      priorFocus = document.activeElement; CV.id = id; select(id); setFull(false);
       document.body.classList.add('cv'); $('cview').hidden = false;
       try { history.replaceState(null, '', '#country-' + (C[id].iso3 || id)); } catch (e) {}
-      buildCountry(); drawCountry(); document.querySelectorAll('[data-cvm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cvm === CV.mode))); fxLast = 0; requestAnimationFrame(fxLoop);
+      buildCountry(); drawCountry(); $('cvclose').focus(); document.querySelectorAll('[data-cvm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cvm === CV.mode))); fxLast = 0; if (!motionQuery.matches) requestAnimationFrame(fxLoop);
     });
   }
   function closeCountry() {
     CV.id = null; $('cview').hidden = true; document.body.classList.remove('cv');
+    if (priorFocus && priorFocus.isConnected) priorFocus.focus();
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   }
   $('cvclose').addEventListener('click', closeCountry);
+  $('cview').addEventListener('keydown', e => { if (e.key !== 'Tab') return; const active = [...$('cview').querySelectorAll('button:not([hidden]),input:not([hidden]),a[href]')].filter(x => x.offsetParent !== null); if (!active.length) return; const first = active[0], last = active[active.length-1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && CV.id) closeCountry(); });
   $('cvplay').addEventListener('click', () => setPlay(!playing));
   $('cvslider').addEventListener('input', e => { setPlay(false); setYear(+e.target.value); });
@@ -805,7 +824,7 @@ function start(GEO, UN, FILES, WB, POP) {
     cmap.querySelectorAll('use.o').forEach(u => { u.setAttribute('fill', '#f5b301'); u.setAttribute('stroke', '#4a3200'); u.setAttribute('stroke-width', '.6'); });
     CV.tealKey = '';
     // ---- flows (planes, boats, walkers) from the country's own data ----
-    CV.flows = (CON[id] && CON[id].f.flows || []).filter(f => f.kind !== 'panel' || true);
+    CV.flows = CON[id] && CON[id].f.flows || [];
     // each moving flow gets its own scale (like the videos), peaking at about 4 icons a second
     for (const f of CV.flows) { let m = 0; for (const [, v] of f.points) m = Math.max(m, v); f._u = m ? nice(Math.max(m / 4, 1)) : 0; }
     CV.fu = CV.flows.some(f => f._u);
@@ -821,7 +840,7 @@ function start(GEO, UN, FILES, WB, POP) {
     const fic = (sym, c) => `<svg viewBox="${sym === 'pp' ? '0 0 10 20' : sym === 'bt' ? '0 0 24 14' : '0 0 24 24'}"><use href="#${sym}" fill="${c}"/></svg>`;
     const kinds = {'plane-in': 'pl', 'plane-out': 'pl', 'boat-in': 'bt', 'walk-in': 'pp'};
     const moving = CV.flows.filter(f => kinds[f.kind]);
-    CV.flowLegend = moving.length ? `<span class="cvflowkey">${moving.map(f => `<span>${fic(kinds[f.kind], f.color)}${esc(f.label)}</span>`).join('')}</span><span class="cvflowkey" style="width:100%">1 icon a second = ${moving.map(f => `${esc(f.label.toLowerCase())} ${f._u >= 1000 ? people(f._u) : f._u} a year`).join(' · ')}</span>` : '';
+    CV.flowLegend = moving.length ? `<span class="cvflowkey">${moving.map(f => `<span>${fic(kinds[f.kind], safeColor(f.color))}${esc(f.label)}</span>`).join('')}</span><span class="cvflowkey" style="width:100%">1 icon a second = ${moving.map(f => `${esc(f.label.toLowerCase())} ${f._u >= 1000 ? people(f._u) : f._u} a year`).join(' · ')} · Directions illustrative; outbound destinations unknown</span>` : '';
     $('cvtitle').innerHTML = `<b>${esc(NAME[id]).toUpperCase()}</b> · ARRIVING &amp; LEAVING · 1960–2026`;
     const ic = (c) => `<svg viewBox="0 0 10 20"><use href="#pp" fill="${c}"/></svg>`;
     $('cvlegend').innerHTML = (CV.gunit !== CV.unit ? `<span>${ic('#8fa3c0')}= ${people(CV.gunit)} born here</span>` : `<span>${ic('#8fa3c0')}= ${people(CV.unit)} born here</span>`) +
@@ -838,7 +857,7 @@ function start(GEO, UN, FILES, WB, POP) {
     if (f.fallback) { const g = CV.flows.find(x => x.key === f.fallback); if (g) { const r = flowAt(g, y); if (r.v > 0) return {v: r.v, est: true, via: g.label}; } }
     return {v: null};
   }
-  // where an arrival comes from / a removal goes to: weighted by the country's biggest partners
+  // Inbound directions are illustrative; no destination is inferred for outbound removals.
   function partnerDir(id, inbound) {
     const y = Math.max(year, 1990), list = live.filter(p => inbound ? p.d === id : p.o === id).map(p => [inbound ? p.o : p.d, val(p.s, y) || 0]).filter(x => x[1] > 0);
     if (!list.length) return Math.random() * Math.PI * 2;
@@ -855,7 +874,7 @@ function start(GEO, UN, FILES, WB, POP) {
     const s = CV.s, inside = CV.goldPts.length ? CV.goldPts.concat(CV.grayPts) : [CV.c];
     let a, b, sym, w, h, dur;
     if (f.kind === 'plane-in') { a = edgePoint(partnerDir(CV.id, true)); b = pick(inside); sym = 'pl'; w = h = s * 1.1; dur = 2.8; }
-    else if (f.kind === 'plane-out') { a = pick(inside); b = edgePoint(partnerDir(CV.id, true)); sym = 'pl'; w = h = s * 1.1; dur = 2.8; }
+    else if (f.kind === 'plane-out') { a = pick(inside); b = edgePoint(Math.random() * Math.PI * 2); sym = 'pl'; w = h = s * 1.1; dur = 2.8; }
     else if (f.kind === 'boat-in' || f.kind === 'walk-in') {
       b = pick(f._shore || inside); const src = f._src || [b[0], b[1] + 1];
       let dx = src[0] - b[0], dy = src[1] - b[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
@@ -863,14 +882,14 @@ function start(GEO, UN, FILES, WB, POP) {
       else { a = [b[0] + dx * s * 3.2 + (Math.random() - .5) * s, b[1] + dy * s * 3.2 + (Math.random() - .5) * s]; sym = 'pp'; w = s * .42; h = s * .84; dur = 3.2; }
     }
     else return;
-    const u = el('use', {href: '#' + sym, width: w, height: h, fill: f.color}, CV.fx);
+    const u = el('use', {href: '#' + sym, width: w, height: h, fill: safeColor(f.color)}, CV.fx);
     CV.sprites.push({u, a, b, w, h, t: 0, dur, rot: sym === 'pl', ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI});
   }
   let fxLast = 0;
   function fxLoop(now) {
     if (!CV.id) { fxLast = 0; return; }
     const dt = fxLast ? Math.min(.1, (now - fxLast) / 1000) : 0; fxLast = now;
-    if (!reduce && CV.fu && CV.mode !== 'counties') for (const f of CV.flows) {
+    if (!motionQuery.matches && CV.fu && CV.mode !== 'counties') for (const f of CV.flows) {
       if (f.kind === 'panel') continue;
       const r = flowAt(f, year).v; if (!r || r <= 0) continue;
       CV.acc[f.key] = (CV.acc[f.key] || Math.random()) + dt * r / f._u;
@@ -884,7 +903,7 @@ function start(GEO, UN, FILES, WB, POP) {
       if (p >= 1) { sp.u.remove(); return false; }
       return true;
     });
-    requestAnimationFrame(fxLoop);
+    if (!motionQuery.matches) requestAnimationFrame(fxLoop);
   }
 
   function layoutTeal(dests) {
@@ -941,10 +960,10 @@ function start(GEO, UN, FILES, WB, POP) {
     const fi = first(inOf), fo = first(outOf);
     const rowsOf = (arr, col) => arr.map(([k, m]) => bar(NAME[k], m, arr[0][1], col, k)).join('');
     $('cvpanel').innerHTML = `<div class="cvyear">${est ? '≈' : ''}${yr}</div>
-      <div class="cvsub">${est ? 'ESTIMATED BETWEEN DATA YEARS' : 'DATA YEAR'}${P ? ` · POPULATION ≈${fmt(P)}` : ''}</div>
+      <div class="cvsub">${I.m == null && O.m == null ? 'NO MIGRANT-STOCK FIGURE THIS YEAR' : est ? 'ESTIMATED BETWEEN DATA YEARS' : 'DATA YEAR'}${P ? ` · POPULATION ≈${fmt(P)}` : ''}</div>
       ${(() => { const fl = CV.flows || []; if (!fl.length) return '';
-        const cells = fl.map(f => { const r = flowAt(f, year); return `<div><b style="color:${f.color}">${esc(f.label.toUpperCase())}</b><span style="color:${f.color}">${r.v == null ? '—' : (r.est ? '≈' : '') + (Math.abs(r.v) >= 1e4 ? fmt(r.v / 1e6) : Math.round(r.v).toLocaleString())}</span><small>${r.via ? 'via ' + esc(r.via) : r.est ? 'estimate' : r.v == null ? 'no figure' : ''}</small></div>`; }).join('');
-        return `<div class="cvk">IN &amp; OUT · ${yr} <span style="font-weight:500">(${esc(CON[id].f.flows_year || '')})</span></div><div class="io">${cells}</div>`; })()}
+        const cells = fl.map(f => { const r = flowAt(f, year); return `<div><b style="color:${safeColor(f.color)}">${esc(f.label.toUpperCase())}</b><span style="color:${safeColor(f.color)}">${r.v == null ? '—' : (r.est ? '≈' : '') + (Math.abs(r.v) >= 1e4 ? fmt(r.v / 1e6) : Math.round(r.v).toLocaleString())}</span><small>${r.via ? 'via ' + esc(r.via) : r.est ? 'estimate' : r.v == null ? 'no figure' : ''}</small></div>`; }).join('');
+        return `<div class="cvk">SEPARATE YEARLY MEASURES · ${yr} <span style="font-weight:500">(${esc(CON[id].f.flows_year || '')})</span></div><p class="cvnote">Video-derived series. Definitions and date coverage vary; read notes below. Icons show events on different scales, not unique migrants.</p><div class="io">${cells}</div>`; })()}
       <div class="cvk">BORN ABROAD, LIVING HERE</div>
       <div class="cvbig cin">${I.m != null ? (I.est ? '≈' : '') + fmt(I.m) : '—'}</div>
       ${I.m != null && P ? `<div class="meter"><i style="width:${Math.min(100, I.m/P*100).toFixed(1)}%;background:#f5b301"></i></div><div class="cvnote">${pct(I.m, P)} of everyone living here${fi && fi[0] < yr ? ` · ${(I.m/fi[1]).toFixed(1)}× since ${fi[0]}` : ''}</div>` : ''}
@@ -954,9 +973,9 @@ function start(GEO, UN, FILES, WB, POP) {
       ${ins.length ? `<div class="cvk">CAME FROM</div>${rowsOf(ins, '#f5b301')}` : ''}
       ${outs.length ? `<div class="cvk">WENT TO</div>${rowsOf(outs, '#5fd0d6')}` : ''}
       ${estHTML(id)}
-      ${(CV.flows || []).filter(f => f.note).map(f => `<p class="cvnote"><b style="color:${f.color}">${esc(f.label)}:</b> ${esc(f.note)}</p>`).join('')}
+      ${(CV.flows || []).filter(f => f.note).map(f => `<p class="cvnote"><b style="color:${safeColor(f.color)}">${esc(f.label)}:</b> ${esc(f.note)}</p>`).join('')}
       ${CON[id] && CON[id].f.flows ? '' : `<p class="cvnote" style="margin-top:12px">No yearly arrival, boat, border or removal numbers for ${esc(NAME[id])} yet. <a href="#m-${id}" data-goto2="${id}">Help add them</a>.</p>`}
-      <p class="cvnote" style="margin-top:12px">Icons are placed at random inside the country, not where people actually live. ${CON[id] ? esc(CON[id].f.credit) + '; ' : ''}World Bank Global Bilateral Migration (1960–1980); UN International Migrant Stock 2024.</p>`;
+      <p class="cvnote" style="margin-top:12px">Icons are placed at random inside the country, not where people actually live. Annual icons use separate scales and must not be compared by density. Directions are illustrative, not observed routes. ${CON[id] ? esc(CON[id].f.credit) + '; ' : ''}World Bank Global Bilateral Migration (1960–1980); UN International Migrant Stock 2024.</p>`;
   }
   let cvT = 0; new ResizeObserver(() => { if (!CV.id) return; clearTimeout(cvT); cvT = setTimeout(() => { buildCountry(); drawCountry(); }, 150); }).observe(cmap);
   $('cvpanel').addEventListener('click', e => { const g = e.target.closest('[data-goto2]'); if (g) { e.preventDefault(); closeCountry(); openMissing(g.dataset.goto2); return; } const r = e.target.closest('[data-id]'); if (r) openCountry(r.dataset.id); });

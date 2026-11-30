@@ -27,7 +27,7 @@ body:
         - Arriving — people born abroad living in this country
         - Leaving — people born in this country living abroad
         - Country to country — e.g. born in Mexico, living in the United States
-        - Yearly flows — new residents, refugees, asylum, boats, border crossings or removals
+        - Annual event count — state exact measure below
         - Something else (explain below)
     validations:
       required: true
@@ -71,3 +71,30 @@ body:
     attributes:
       label: Notes (optional)
       description: Anything odd about the numbers — e.g. census counted citizenship instead of birthplace, or a border change.
+
+  - type: dropdown
+    id: time_basis
+    attributes:
+      label: Year basis
+      options:
+        - Calendar year (Jan–Dec)
+        - Fiscal/financial year (state exact dates in notes)
+        - Census/reference date (state exact date in notes)
+        - Other or uncertain (explain in notes)
+    validations:
+      required: true
+  - type: textarea
+    id: definitions
+    attributes:
+      label: Exact definition, agency and coverage
+      description: For annual counts, say whether these are events, unique people or applications; identify agency and border/territory, fiscal-year dates, partial years, overlap with other series and calculation. For stocks, identify birthplace versus citizenship and the reference date.
+      placeholder: CBP Southwest land border, Border Patrol apprehension events, FY2024 Oct 2023–Sep 2024, complete year; not admissions.
+    validations:
+      required: true
+  - type: input
+    id: source_table
+    attributes:
+      label: Original agency table and cell or series
+      placeholder: Table B05002, estimate B05002_013E; or dashboard filters and download date
+    validations:
+      required: true

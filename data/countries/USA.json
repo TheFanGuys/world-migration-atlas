@@ -162,7 +162,7 @@
   {
    "key": "green",
    "label": "Green cards",
-   "kind": "plane-in",
+   "kind": "panel",
    "color": "#9fd6a0",
    "points": [
     [
@@ -425,12 +425,13 @@
      2024,
      1360000
     ]
-   ]
+   ],
+   "note": "Not animated: this is a legal-status count, not a count of physical border entries."
   },
   {
-   "key": "border",
-   "label": "Border",
-   "kind": "walk-in",
+   "key": "border_apprehensions",
+   "label": "Border apprehensions (video)",
+   "kind": "panel",
    "from": "MEX",
    "color": "#f0a05a",
    "points": [
@@ -593,7 +594,55 @@
     [
      1999,
      1540000
-    ],
+    ]
+   ],
+   "estimated": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "note": "FY1960–1999; event counts. Original CBP table not yet independently checked.",
+   "at": [
+    -106.5,
+    31.8
+   ],
+   "at_xy": [
+    218.42,
+    169.52
+   ],
+   "at_name": "southern border"
+  },
+  {
+   "key": "border_encounters",
+   "label": "CBP encounters (video)",
+   "kind": "panel",
+   "from": "MEX",
+   "color": "#f0a05a",
+   "points": [
     [
      2000,
      2112000
@@ -732,7 +781,7 @@
     2025,
     2026
    ],
-   "note": "Border apprehensions to FY1999; encounters from FY2000. From FY2000 the video shows one month at a time, so the yearly figure is about 12 times a typical month.",
+   "note": "FY2000 onward; video-derived annual approximations, not confirmed arrivals or unique people. FY2026 is partial; original CBP tables need reconciliation.",
    "at": [
     -106.5,
     31.8
@@ -1228,9 +1277,9 @@
    ]
   },
   {
-   "key": "deported",
-   "label": "Deported",
-   "kind": "plane-out",
+   "key": "dhs_removals_unverified",
+   "label": "Removal series (video)",
+   "kind": "panel",
    "color": "#ff5a5a",
    "points": [
     [
@@ -1492,7 +1541,16 @@
     [
      2024,
      685000
-    ],
+    ]
+   ],
+   "note": "Historical video series; agency coverage and removal-versus-return definition require verification. Not directly comparable with the ICE-only series."
+  },
+  {
+   "key": "ice_removals_unverified",
+   "label": "ICE removals (video)",
+   "kind": "panel",
+   "color": "#ff5a5a",
+   "points": [
     [
      2025,
      320000
@@ -1502,14 +1560,14 @@
      356000
     ]
    ],
-   "note": "FY2025–26: ICE only; FY2026 to July 20."
+   "note": "FY2025–26 ICE-only video figures. FY2026 is partial through July 20. Original ICE tables not independently checked."
   }
  ],
  "flows_year": "U.S. fiscal year (Oct–Sep)",
  "flows_source": "Read from the yearly \"IN & OUT\" panel of the video, frame by frame.",
  "estimates": {
-  "title": "Different counts: people living in the U.S. illegally",
-  "note": "These are estimates, and the groups disagree. They count people here illegally, who are mostly already inside the \"born abroad, living here\" number. They are not extra people on top of it. Surveys miss some people; each group adjusts for that differently.",
+  "title": "Different estimates of the U.S. unauthorized population",
+  "note": "These estimates have different reference dates and methods and should not be read as one-year comparisons. The people estimated here are already largely included in foreign-born population; do not add these figures to it. Legal categories and survey undercount adjustments differ across sources.",
   "items": [
    {
     "group": "FAIR (Federation for American Immigration Reform)",
@@ -1593,5 +1651,8 @@
     "url": "https://stateline.org/2026/07/29/undocumented-immigration-population-reached-as-high-as-15-8m-report-finds/"
    }
   ]
- }
+ },
+ "notes": [
+  "The country-to-country list excludes Puerto Rico-to-mainland links because Puerto Rico is a U.S. territory; underlying UN totals may use a different geographic definition."
+ ]
 }
