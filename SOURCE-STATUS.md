@@ -20,3 +20,32 @@ The previous audit compared 20 figures against the repo’s own JSON/data book, 
 ## Rules before marking a series verified
 
 Record URL, issuing agency, table name/ID, release/version, units, reference period, full/partial year, geography, definition, retrieval date, original value, transformed value and calculation. Compare a sample against the original download. Mark approximations and series breaks. Do not turn an encounter, application, return, or net-migration estimate into a count of people entering the country.
+
+## Original-source spot checks still to perform
+
+The table below identifies the **20** figures previously checked only against the atlas's own ledger. The right column is the original publication to obtain, not a claim that it has been verified. The displayed numbers are rounded; compare original unrounded cells and document any geographical or methodological differences. A checked box requires a saved source URL, sheet/table, cell, retrieved value and conclusion.
+
+| # | Atlas figure | Original source needed | Checked |
+|---:|---|---|:---:|
+| 1 | U.S. foreign-born stock 1990, about 21.0M | Historical U.S. Census foreign-born table matching the video definition | [ ] |
+| 2 | Russia-born living in Ukraine 1990, 5.02M | UN DESA 2024 bilateral destination–origin workbook | [ ] |
+| 3 | Mexico-born living in U.S. 1990, 4.51M | UN DESA bilateral workbook | [ ] |
+| 4 | Bangladesh-born living in India 1990, 4.06M | UN DESA bilateral workbook | [ ] |
+| 5 | Afghanistan-born living in Iran 1990, 3.98M | UN DESA bilateral workbook | [ ] |
+| 6 | Afghanistan-born living in Pakistan 1990, 3.38M | UN DESA bilateral workbook | [ ] |
+| 7 | Ukraine-born living in Russia 1990, 3.30M | UN DESA bilateral workbook | [ ] |
+| 8 | India-born living in Pakistan 1990, 2.82M | UN DESA bilateral workbook | [ ] |
+| 9 | Kazakhstan-born living in Russia 1990, 2.35M | UN DESA bilateral workbook | [ ] |
+| 10 | Russia born-abroad stock 1990, about 11.5M | UN DESA destination workbook, 1990 | [ ] |
+| 11 | India born-abroad stock 1990, 7.21M | UN DESA destination workbook, 1990 | [ ] |
+| 12 | Germany born-abroad stock 1990, 6.96M | UN DESA destination workbook, 1990 | [ ] |
+| 13 | Ukraine born-abroad stock 1990, 6.89M | UN DESA destination workbook, 1990 | [ ] |
+| 14 | Pakistan born-abroad stock 1990, 6.21M | UN DESA destination workbook, 1990 | [ ] |
+| 15 | Russia-born living abroad 1990, about 12.4M | UN DESA origin workbook, 1990 | [ ] |
+| 16 | Afghanistan-born living abroad 1990, 7.48M | UN DESA origin workbook, 1990 | [ ] |
+| 17 | India-born living abroad 1990, 6.58M | UN DESA origin workbook, 1990 | [ ] |
+| 18 | Ukraine-born living abroad 1990, 5.53M | UN DESA origin workbook, 1990 | [ ] |
+| 19 | Puerto Rico-born in U.S. 1990, 903K in source corridor | UN DESA bilateral workbook **and** Census nativity definition; do not call it U.S. foreign-born without reconciliation | [ ] |
+| 20 | U.S. FY2026 border video estimate, about 96K | CBP original monthly file, exact region/component and cutoff; test whether the video-derived figure even represents a full fiscal year | [ ] |
+
+Also reconcile U.S. FY2026 ICE-only removal figure (356K in the video-derived file) against ICE's original release and cutoff before publication as a verified annual count.
