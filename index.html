@@ -851,7 +851,7 @@ function start(GEO, UN, FILES, WB, POP) {
   function flowAt(f, y) {
     const yi = Math.floor(y), pts = f.points; if (!pts.length) return {v: null};
     const hit = pts.find(p => p[0] === yi);
-    if (hit) return {v: hit[1], est: (f.estimated || []).includes(yi)};
+    if (hit) return {v: hit[1], est: (f.estimated || []).includes(yi) || yi === 2026};
     let a = null, b = null; for (const p of pts) { if (p[0] < yi) a = p; else if (p[0] > yi && !b) b = p; }
     if (a && b && b[0] - a[0] <= 4) return {v: a[1] + (b[1]-a[1]) * (yi-a[0]) / (b[0]-a[0]), est: true};
     if (f.fallback) { const g = CV.flows.find(x => x.key === f.fallback); if (g) { const r = flowAt(g, y); if (r.v > 0) return {v: r.v, est: true, via: g.label}; } }
@@ -963,7 +963,7 @@ function start(GEO, UN, FILES, WB, POP) {
       <div class="cvsub">${I.m == null && O.m == null ? 'NO MIGRANT-STOCK FIGURE THIS YEAR' : est ? 'ESTIMATED BETWEEN DATA YEARS' : 'DATA YEAR'}${P ? ` · POPULATION ≈${fmt(P)}` : ''}</div>
       ${(() => { const fl = CV.flows || []; if (!fl.length) return '';
         const cells = fl.map(f => { const r = flowAt(f, year); return `<div><b style="color:${safeColor(f.color)}">${esc(f.label.toUpperCase())}</b><span style="color:${safeColor(f.color)}">${r.v == null ? '—' : (r.est ? '≈' : '') + (Math.abs(r.v) >= 1e4 ? fmt(r.v / 1e6) : Math.round(r.v).toLocaleString())}</span><small>${r.via ? 'via ' + esc(r.via) : r.est ? 'estimate' : r.v == null ? 'no figure' : ''}</small></div>`; }).join('');
-        return `<div class="cvk">SEPARATE YEARLY MEASURES · ${yr} <span style="font-weight:500">(${esc(CON[id].f.flows_year || '')})</span></div><p class="cvnote">Video-derived series. Definitions and date coverage vary; read notes below. Icons show events on different scales, not unique migrants.</p><div class="io">${cells}</div>`; })()}
+        return `<div class="cvk">SEPARATE YEARLY MEASURES · ${yr} <span style="font-weight:500">(${esc(CON[id].f.flows_year || '')})</span></div><p class="cvnote">Video-derived series. Definitions and date coverage vary; read notes below. ${yr === 2026 ? '2026 figures may be partial or projected until the original release and cutoff are checked. ' : ''}Icons show events on different scales, not unique migrants.</p><div class="io">${cells}</div>`; })()}
       <div class="cvk">BORN ABROAD, LIVING HERE</div>
       <div class="cvbig cin">${I.m != null ? (I.est ? '≈' : '') + fmt(I.m) : '—'}</div>
       ${I.m != null && P ? `<div class="meter"><i style="width:${Math.min(100, I.m/P*100).toFixed(1)}%;background:#f5b301"></i></div><div class="cvnote">${pct(I.m, P)} of everyone living here${fi && fi[0] < yr ? ` · ${(I.m/fi[1]).toFixed(1)}× since ${fi[0]}` : ''}</div>` : ''}

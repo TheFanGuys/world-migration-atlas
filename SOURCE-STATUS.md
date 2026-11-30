@@ -2,6 +2,8 @@
 
 Checked on 2026-11-29. The project has a clear internal ledger (`DATA.md`) but many country-video figures have not been checked against the original agency table. `DATA.md` is generated from the app's JSON; agreement between those files does **not** independently verify an agency figure. A number may be a stock (people residing abroad), an event (encounters), an application, an admission, or a removal. These cannot be summed as if they measure the same thing.
 
+The previous audit compared 20 figures against the repo’s own JSON/data book, not against the original agency workbooks. **Twenty independent original-source checks remain outstanding**; internal agreement is not external verification.
+
 ## Needed to close the remaining source gaps
 
 1. Original data files, source URLs, and the frame-by-frame extraction/calculation for **America 1960–2026 v8**, **UK 1961–2026 v6**, **Canada 1961–2026 draft 1**, **Australia 1960–2025 draft 1**, and **India emigration 1960–2026 v2**. The videos themselves would help trace transcription, but agency tables are required for verification.
