@@ -1,0 +1,9 @@
+# America in Motion
+This is the standalone U.S. map within World Migration Atlas. Open `us/`; no API keys, runtime web data calls, or user accounts. The UI uses SVG states and a Canvas sprite layer.
+
+- 1950–2000: U.S. Census historical working paper 81, Table 14. 1950 excludes Alaska and Hawaii. 2010: ACS brief ACSBR/10-16, table 2, rounded to thousands as published.
+- 2021–2023: one-year Census ACS PUMS full U.S. person files, excluding Puerto Rico; state and U.S. stock and recent-mover figures are weighted public-use estimates.
+- 2024 totals and state figures: ACS one-year B05002, B07007, and B05009 via Census Reporter. B05009 sums the native-child cells 008, 011, 018, 026, 029, and 036. It counts co-resident children, not notifications of birth.
+- 2021–2024 country-to-state: ACS PUMS, NATIVITY=2 and MIG=2; MIGSP is residence a year earlier, not citizenship or birthplace. Destination is current U.S. state, not arrival airport or city. PWGTP weights and 80 replicate weights; 90% MOE = 1.645 * sqrt((4/80) * sum((replicate estimate - estimate)^2)). Suppress n < 15 or MOE > 60% of the estimate. Country anchors use Natural Earth, with the US/UK and Asian survey group definitions kept in labels; ambiguous origins without a country point are not animated. Nationwide displays up to 52 links, state view up to 12. National rankings are partial sums of supported links, not complete country totals.
+- 2024 births: NCHS natality public use file, U.S. resident records (RESTATUS 1–3), MBSTATE_REC 2 (mother born outside 50 states and DC; includes U.S. territories). No inference of legal status or state-of-birth breakout. Births are not added to inflows.
+- Geo: Natural Earth World Atlas and Census cartographic US Atlas. 1950–2010 frames are historical snapshots only. No invented flows, routes, state arrival ports, or historical missing counts.
