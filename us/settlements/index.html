@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1320"><title>Where People Settle | America in Motion</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1320;--panel:#121f30;--line:#354c67;--text:#eef6fa;--sub:#bacad8;--amber:#ffcc72;--teal:#7cf3dd}*{box-sizing:border-box}html,body{margin:0;min-width:300px}body{background:radial-gradient(ellipse at 60% 0,#223751,var(--bg) 62%);color:var(--text);font:16px/1.45 system-ui,sans-serif}main{max-width:1400px;margin:auto;padding:20px clamp(10px,3vw,38px) 38px}header{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:13px}h1,h2,p{margin:0}h1{font:600 clamp(35px,6vw,74px)/.92 Georgia,serif;letter-spacing:-.045em}h2{font:600 29px/1.05 Georgia,serif}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--sub);font-weight:750;margin-bottom:5px}a{color:#a4d4f9}button[hidden]{display:none}button,select{font:650 14px system-ui;padding:8px 12px;min-height:42px;border:1px solid var(--line);border-radius:6px;background:#162b41;color:white;cursor:pointer}button[aria-pressed=true]{background:#234751;border-color:var(--teal)}button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.board{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0e1a2a}.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--line);background:#111f31}.bar select{margin-left:auto;max-width:195px}.bar #play{background:#274158}.summary{background:linear-gradient(120deg,#253544,#142437);padding:12px 16px;border-bottom:1px solid var(--line)}.summary b{display:block;font:650 clamp(29px,5vw,56px)/1.05 Georgia,serif;color:var(--amber)}.summary .muted{margin-top:4px}.summary .teal{color:var(--teal)}.view{display:grid;grid-template-columns:minmax(0,1fr) 280px}.mapframe{position:relative;min-width:0;background:repeating-linear-gradient(0deg,transparent 0 30px,#92b0dd11 31px 32px),repeating-linear-gradient(90deg,transparent 0 30px,#92b0dd10 31px 32px),radial-gradient(ellipse at center,#1c3047,#0a1623 80%)}#map,#motion{display:block;width:100%;aspect-ratio:930/600;height:auto}#motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.svg-title{font:750 15px system-ui;letter-spacing:2px;fill:#e8f4ff}.state,.county{fill:#263e56;stroke:#708aa4;stroke-width:1.05;cursor:pointer;vector-effect:non-scaling-stroke}.state:hover,.county:hover{stroke:#eaf9ff;stroke-width:1.8}.outline{fill:none;stroke:#b1c8de;stroke-width:1.8;pointer-events:none;vector-effect:non-scaling-stroke}.county{stroke:#69829b;stroke-width:.55}.county.current{stroke:#fff;stroke-width:2}.marker{cursor:pointer}.marker circle{vector-effect:non-scaling-stroke}.pinlabel{font:700 17px system-ui;fill:#f5fbfc;paint-order:stroke;stroke:#0d1928;stroke-width:4;stroke-linejoin:round}.key{padding:8px 12px;color:#c5d5e3;font-size:13px;border-top:1px solid var(--line)}.detail{border-left:1px solid var(--line);padding:14px;background:#122236;min-width:0}.place{margin-top:9px;min-height:63px;padding:10px;background:#0c1928;border:1px solid var(--line);border-radius:6px}.place strong{font-size:20px;color:var(--amber)}.muted{color:var(--sub);font-size:13px}.list{list-style:none;padding:0;margin:10px 0 0}.list li+li{border-top:1px solid #2f4862}.list button{width:100%;display:flex;gap:7px;justify-content:space-between;text-align:left;border:0;background:none;padding:6px 0;min-height:34px}.list b{white-space:nowrap;color:var(--amber);font-variant-numeric:tabular-nums}.list .teal{color:var(--teal)}details{margin:12px 0 0;color:var(--sub);font-size:13px}details p{margin-top:7px}summary{cursor:pointer}.bigmark{fill:#102333;stroke:#a2e8e3;stroke-width:2}.county-fallback{position:absolute;inset:30px;text-align:center;padding:40px 12px;background:#112239;align-content:center}.county-fallback[hidden]{display:none}
+@media(max-width:760px){main{padding:12px 8px 24px}header>a{font-size:12px}.view{grid-template-columns:1fr}.detail{border-left:0;border-top:1px solid var(--line);padding:12px}.pinlabel{font-size:22px;stroke-width:5}.bar button,.bar select{font-size:12px;padding:6px 7px;min-height:40px}.bar select{margin-left:0;max-width:155px}.summary{padding:8px 10px}.eyebrow{font-size:10px}.key{font-size:12px}}
+</style></head>
+<body><main>
+<header><div><p class="eyebrow">America in Motion / Local map</p><h1>Where People Settle</h1></div><a href="../">Origins &amp; history</a></header>
+<section class="board" aria-label="Settlement and arrivals map">
+<div class="bar" aria-label="Map controls"><button id="res" type="button" aria-pressed="true">Unauthorized residents</button><button id="move" type="button" aria-pressed="false">Moved from abroad</button><button id="kind" type="button" aria-label="Switch between county and city destinations" hidden>Show cities</button><button id="play" type="button">Reveal settlement</button><select id="state" aria-label="Choose a state"><option value="">All U.S. states</option></select></div>
+<div class="summary" id="summary" aria-live="polite"></div>
+<div class="view"><div><div class="mapframe" id="frame"><svg id="map" viewBox="0 0 930 600" aria-label="Map with selectable states, counties and city markers"></svg><canvas id="motion" aria-hidden="true"></canvas><div class="county-fallback" id="loading" hidden></div></div><p class="key" id="key"></p></div>
+<aside class="detail"><h2 id="where">United States</h2><div class="place" id="place" aria-live="polite"></div><ul class="list" id="list"></ul><details id="groups" hidden><summary>Other reporting areas</summary><ul class="list" id="glist"></ul></details></aside></div>
+</section>
+<details open><summary>What these maps count</summary>
+<p><a href="https://www.migrationpolicy.org/publication/changing-origins-rising-numbers">Migration Policy Institute</a> estimated where unauthorized residents lived in mid-2023. Its definition includes people who entered without authorization, visa overstays, and some people with temporary protection, humanitarian parole, or pending asylum claims. <a href="https://www.migrationpolicy.org/sites/default/files/content-media/2025/10/MPI-2023_Unauthorized_Profiles-State-County-Topline_Estimates-FINAL.xlsx">Download the original estimates</a>. Gray counties have no separate published estimate. City labels that link to a county do not make the county estimate a city count.</p>
+<p><a href="https://data.census.gov/table/ACSDT5Y2024.B07007">Census ACS B07007</a> estimates foreign-born people who lived abroad one year earlier and were living in each destination when surveyed. Counties use the pooled 2020–2024 ACS; available city estimates use the 2024 one-year ACS. That layer includes all immigration statuses, not just unauthorized residents. The moving dots illustrate the destinations, not actual travel paths. The two measures do not get added together.</p>
+</details>
+</main><script src="data.js"></script><script>
+const $=x=>document.getElementById(x), svg=$('map'), canvas=$('motion'), ctx=canvas.getContext('2d'), ns='http://www.w3.org/2000/svg';
+const states=Object.fromEntries(GEO.national.map(x=>[x[0],x])), geom=new Map(), pending=new Map();
+for(const st of GEO.national.slice().sort((a,b)=>a[1].localeCompare(b[1])))$('state').add(new Option(st[1],st[0]));
+let id='', mode='res', kind='county', picked='', frame=0, watchdog=0, lastPaint=0, start=0, anim='', features=[], revision=0;
+const number=n=>n==null?'Not available':n.toLocaleString('en-US'), short=n=>n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1000)+'k', clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function el(tag,attrs={},str=''){const a=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);if(str)a.textContent=str;return a;}
+function press(x,label,fn){x.setAttribute('role','button');x.setAttribute('tabindex','0');x.setAttribute('aria-label',label);x.onclick=fn;x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};return x;}
+function lineRow(name,n,fn){const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('span'),x=document.createElement('b');t.textContent=name;x.textContent=number(n);if(mode==='move')x.className='teal';b.append(t,x);b.onclick=fn;li.append(b);return li;}
+function getState(s){
+ if(geom.has(s))return Promise.resolve(geom.get(s));
+ const bundle=Math.floor(Number(s)/10);
+ if(pending.has(bundle))return pending.get(bundle).then(()=>geom.get(s));
+ const q=new Promise((resolve,reject)=>{
+  const j=document.createElement('script');j.src='geo/region-'+bundle+'.js';j.onload=()=>geom.has(s)?resolve(geom.get(s)):reject(Error('Missing geometry'));
+  j.onerror=()=>reject(Error('Could not load county map'));document.head.append(j);
+ }).catch(e=>{pending.delete(bundle);throw e;});
+ pending.set(bundle,q);return q;
+}
+window.addStateGeometry=d=>geom.set(d.id,d);
+function go(s,county=''){
+ id=states[s]?s:'';if(county.startsWith('160'))kind='city';picked=county;$('state').value=id;const u=new URL(location.href);if(id)u.searchParams.set('state',id);else u.searchParams.delete('state');history.replaceState(null,'',u);
+ render();
+}
+$('state').onchange=e=>go(e.target.value);
+$('kind').onclick=()=>{kind=kind==='county'?'city':'county';picked='';render();};
+$('res').onclick=()=>{if(mode!=='res'){mode='res';render();}};
+$('move').onclick=()=>{if(mode!=='move'){mode='move';render();}};
+$('play').onclick=()=>{if(anim){stop();return;}if(!features.length)return;play();};
+function setPlace(name,n,about,extra=''){ $('place').innerHTML='<div>'+clean(name)+'</div><strong style="color:'+(mode==='move'?'var(--teal)':'var(--amber)')+'">'+number(n)+'</strong><p class="muted">'+clean(about)+'</p>'+(extra?'<p class="muted">'+clean(extra)+'</p>':'');}
+function selectArea(f,pan=false){
+ picked=f.id;
+ svg.querySelectorAll('.county.current').forEach(x=>x.classList.remove('current'));
+ svg.querySelector('[data-county="'+f.id+'"]')?.classList.add('current');
+ setPlace(f.name,f.n,mode==='res'?'Estimated unauthorized residents · mid-2023':f.type==='city'?'Foreign-born residents who moved from abroad · 2024 ACS':'Foreign-born residents who moved from abroad · 2020–2024 ACS', f.extra||(mode==='move'&&f.err!=null?'90% margin of error: ±'+number(f.err):''));
+}
+function stateSummary(s){
+ if(mode==='res')return [SOURCE.mpiStates[s||'US'],'Estimated unauthorized residents · mid-2023'];
+ if(s)return [null,'County and city destinations from the American Community Survey'];
+ return [null,'Recent movers from abroad · selected cities · 2024 ACS'];
+}
+function pin(f,label,action,pxScale){
+ const [x,y]=f.xy;const g=el('g',{class:'marker','data-pin':f.id,transform:'translate('+x+' '+y+')'});
+ const tint=mode==='res'?'#ffcb73':'#78f2dc';
+ const r=f.n==null?4:Math.max(5,Math.min(33,Math.sqrt(f.n)*pxScale));
+ g.append(el('circle',{r:r+5,fill:tint,opacity:.14}),el('circle',{r,fill:tint,opacity:.76,stroke:'#f7f4df','stroke-width':.72}),el('circle',{r:Math.max(r,13),fill:'transparent'}));
+ if(label)g.append(el('text',{x:r+5,y:4,class:'pinlabel'},label));
+ svg.append(press(g,f.name+(f.n==null?'':', '+number(f.n)),action));
+ f.node=g;
+}
+async function render(){
+ const rev=++revision;stop();features=[];$('kind').hidden=mode!=='move'||!id;svg.replaceChildren();$('list').replaceChildren();$('glist').replaceChildren();$('groups').hidden=true;
+ $('res').setAttribute('aria-pressed',mode==='res');$('move').setAttribute('aria-pressed',mode==='move');
+ const name=states[id]?.[1]||'United States';$('where').textContent=name;
+ const [n,label]=stateSummary(id);
+ $('summary').innerHTML='<p class="eyebrow">'+clean(name)+'</p>'+(n!=null?'<b>'+number(n)+'</b>':'')+'<p class="muted">'+clean(label)+'</p>';
+ $('loading').hidden=true;setPlace(id?'Select a county or city':'Select a state',null,id?'Tap a place on the map or pick one below.':'Tap a state shape to open its county map.');
+ if(id){
+  let d;
+  try{if(!geom.has(id)){$('loading').hidden=false;$('loading').textContent='Loading '+name+' counties…';}d=await getState(id);}
+  catch(e){if(rev===revision){$('loading').textContent='Could not load this state. Choose it again to retry.';$('loading').hidden=false;stop();}return;}
+  if(rev!==revision)return;$('loading').hidden=true;
+  const stats=mode==='res'?SOURCE.mpiCounty:SOURCE.acsCounties;
+  for(const [c,county,path,xy] of d.counties){
+   const v=stats[c], count=mode==='res'?v:v?.[0], f={id:c,name:county,xy,n:count,err:v?.[1],type:'county',extra:count==null?'No separate estimate is available for this county.':''};
+   const p=el('path',{d:path,class:'county','data-county':c,style:count==null?'':'fill:'+(mode==='res'?'#80633b':'#1d635f')});
+   svg.append(press(p,county,()=>selectArea(f))); if(count!=null&&count>0)features.push(f);
+  }
+  svg.append(el('path',{d:d.outline,class:'outline'}));
+  if(mode==='res'){
+   const group=SOURCE.groups[id]||[];
+   if(group.length){$('groups').hidden=false;for(const [nm,n] of group)$('glist').append(lineRow(nm,n,()=>setPlace(nm,n,'Estimated unauthorized residents · mid-2023','Source reports this as a combined area. No count has been assigned to a single county.')));}
+   for(const [nm,xy] of d.marks){
+    if(!xy)continue;
+    const f={id:'label-'+nm,name:nm,xy,n:(id==='36'&&nm==='New York')?SOURCE.nyc:null};
+    const nearest=features.reduce((best,x)=>!best||Math.hypot(x.xy[0]-xy[0],x.xy[1]-xy[1])<Math.hypot(best.xy[0]-xy[0],best.xy[1]-xy[1])?x:best,null);
+    pin(f,nm,()=>f.n?setPlace('New York City',f.n,'Estimated unauthorized residents · mid-2023','Sum of the five borough-level estimates.') : setPlace(nm,null,'No separate unauthorized-resident city estimate is included.',nearest?'Select a county or see Moved from abroad for available city estimates.':''),.028);
+   }
+   features.sort((a,b)=>b.n-a.n);
+   features.slice(0,8).forEach((f,i)=>pin(f,'',()=>selectArea(f),.031));
+  }else{
+   features.sort((a,b)=>b.n-a.n);
+   for(const [pid,nm,xy,n,err] of d.cities){
+    const f={id:pid,name:nm,xy,n,err,type:'city'};if(n>0)features.push(f);if(kind==='city')pin(f,nm,()=>selectArea(f),.095);
+   }
+   if(kind==='city'&&!d.cities.length)for(const [nm,xy] of d.marks.slice(0,5)){if(xy)pin({id:'label-'+nm,name:nm,xy},nm,()=>setPlace(nm,null,'No separate 2024 city estimate is included. Select a county instead.'),.08);}
+  }
+  let list=features.slice().sort((a,b)=>b.n-a.n).slice(0,12);
+  if(mode==='move')features=features.filter(x=>x.type===kind);
+  if(mode==='move')list=features.slice().sort((a,b)=>b.n-a.n).slice(0,12);
+  for(const f of list)$('list').append(lineRow(f.name+(f.type==='city'?' city':''),f.n,()=>selectArea(f)));
+  const pre=features.find(x=>x.id===picked);if(pre)selectArea(pre);
+  $('key').textContent=mode==='res'?'Gold = published county estimate. Gray = no separate estimate. Named cities are landmarks unless a city count is shown.':(kind==='city'?'City pins show 2024 survey estimates. Cities without a published figure in this app are not counted.':'Teal counties show pooled 2020–2024 survey estimates. Switch to cities for separate 2024 city estimates.');
+  $('kind').textContent=kind==='county'?'Show cities':'Show counties';
+ }else{
+  for(const [s,nm,abbr,d] of GEO.national)svg.append(press(el('path',{d,class:'state','data-state':s}),nm,()=>go(s)));
+  if(mode==='res'){
+   features=Object.entries(SOURCE.mpiCounty).filter(([id])=>GEO.countyXY[id]).map(([id,n])=>({id,xy:GEO.countyXY[id],n})).sort((a,b)=>b.n-a.n);
+   const anchors=[['06037','Los Angeles'],['48201','Houston'],['48113','Dallas'],['17031','Chicago'],['04013','Phoenix'],['36081','Queens']];
+   const drawn=new Set(anchors.map(x=>x[0]));
+   for(const f of features.slice(0,62).reverse())if(!drawn.has(f.id)){
+    const [x,y]=f.xy;svg.append(el('circle',{cx:x,cy:y,r:Math.max(3,Math.sqrt(f.n)*.014),fill:'#ffc269',opacity:.42,'pointer-events':'none'}));
+   }
+   for(const [c,nm] of anchors){const n=SOURCE.mpiCounty[c],xy=GEO.countyXY[c];if(!n||!xy)continue;
+    const display=nm+(nm==='Queens'?' County':' area');const f={id:c,n,xy,name:display};pin(f,nm,()=>go(c.slice(0,2),c),.023);
+    $('list').append(lineRow(display,n,()=>go(c.slice(0,2),c)));
+   }
+   $('key').textContent='Gold dots show counties where people were estimated to live in 2023. The Houston and other city labels point to county estimates, not city totals.';
+  }else{
+   features=Object.entries(SOURCE.acsCities).filter(([id])=>GEO.cityXY[id]).map(([id,[s,name,, ,n,err]])=>({id,xy:GEO.cityXY[id],n,err,name,s,type:'city'})).sort((a,b)=>b.n-a.n);
+   const labels=new Set(['Houston','New York','Los Angeles','Miami','Phoenix','Chicago','Seattle']);
+   for(const f of features.slice().reverse())pin(f,labels.has(f.name)?f.name:'',()=>go(f.s,f.id),.103);
+   for(const f of features.slice(0,10))$('list').append(lineRow(f.name,f.n,()=>go(f.s,f.id)));
+   $('key').textContent='Teal pins show selected cities where foreign-born movers were living when surveyed in 2024. Tap a state to see its counties. All immigration statuses are included.';
+  }
+ }
+ $('play').disabled=!features.length;
+ $('play').textContent=mode==='res'?'Reveal settlement':'Play destination flow';
+ if(mode==='move'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&features.length)play();
+}
+function stop(){if(frame)cancelAnimationFrame(frame);clearInterval(watchdog);watchdog=frame=0;anim='';if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);$('play').textContent=mode==='res'?'Reveal settlement':'Play destination flow';}
+function fit(){const b=canvas.getBoundingClientRect(),d=Math.min(2,devicePixelRatio);canvas.width=Math.round(b.width*d);canvas.height=Math.round(b.height*d);}
+if(window.ResizeObserver)new ResizeObserver(fit).observe(canvas);else addEventListener('resize',fit);fit();
+function play(){if(!ctx)return;stop();anim=mode;lastPaint=start=performance.now();$('play').textContent='Stop animation';frame=requestAnimationFrame(t=>draw(t,true));watchdog=setInterval(()=>{const now=performance.now();if(anim&&!document.hidden&&now-lastPaint>90)draw(now,false);},44);}
+function draw(t,raf){
+ if(!anim)return;lastPaint=performance.now();
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+ const scale=Math.min(canvas.width/930,canvas.height/600);
+ ctx.setTransform(scale,0,0,scale,(canvas.width-930*scale)/2,(canvas.height-600*scale)/2);
+ let elapsed=(t-start)/1000;
+ if(anim==='res'){
+  for(const [i,f] of features.slice(0,id?38:110).entries()){
+   const a=Math.max(0,Math.min(1,(elapsed-i*.023)*1.6));if(!a)continue;
+   const [x,y]=f.xy,r=Math.min(id?35:22,Math.sqrt(f.n)*(id ? .045 : .026))*Math.sqrt(a);
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#ffbf55';ctx.globalAlpha=a*.38;ctx.fill();
+  }
+ }else{
+  const show=id?features.slice().sort((a,b)=>b.n-a.n).slice(0,24):features;
+  ctx.fillStyle='#9affed';ctx.font='700 17px system-ui';ctx.globalAlpha=1;ctx.fillText('FROM ABROAD',34,518);
+  for(const [i,f] of show.entries()){
+   const [x,y]=f.xy,sx=55,sy=483, cx=145+(i%5)*24,cy=Math.max(72,y-110-(i%5)*28);
+   ctx.globalAlpha=.25;ctx.strokeStyle='#74e5d1';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(cx,cy,x,y);ctx.stroke();
+   for(let j=0;j<Math.min(32,Math.max(1,Math.round(f.n/(id?950:2100))));j++){
+    const z=(elapsed*.31+j/Math.max(1,Math.min(32,Math.round(f.n/(id?950:2100))))+i*.137)%1, k=1-z;
+    const px=k*k*sx+2*k*z*cx+z*z*x,py=k*k*sy+2*k*z*cy+z*z*y;
+    ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(px,py,2.6,0,Math.PI*2);ctx.fillStyle='#8afae8';ctx.fill();
+   }
+   const pulse=Math.max(0,elapsed-(i%8)*.18);
+   if(pulse>0){const r=Math.min(22,Math.sqrt(f.n)*.098)*Math.min(1,pulse);ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  }
+ }
+ ctx.globalAlpha=1;
+ if(anim==='res'&&elapsed>5){anim='';clearInterval(watchdog);watchdog=0;$('play').textContent='Reveal settlement';return;}
+ if(raf)frame=requestAnimationFrame(now=>draw(now,true));
+}
+const params=new URLSearchParams(location.search);
+mode=params.get('mode')==='move'?'move':'res';kind=params.get('kind')==='city'?'city':'county';go(params.get('state')?.padStart(2,'0'),params.get('county')||'');
+</script></body></html>
